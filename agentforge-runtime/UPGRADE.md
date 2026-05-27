@@ -31,7 +31,13 @@ planned, not forced.
 ## Releases
 
 `agentforge` (CLI) and `agentforge-runtime` ship from the same monorepo. Tags
-trigger both via a release matrix. Policy:
+trigger both via the release matrix at `.github/workflows/release.yml`. Tag
+formats:
+
+- `cli-vX.Y.Z` — publishes `agentforge` X.Y.Z to PyPI.
+- `runtime-vX.Y.Z` — publishes `agentforge-runtime` X.Y.Z to PyPI.
+
+Policy:
 
 - **Lockstep major.** CLI 1.x is guaranteed to work with runtime 1.y.
 - **Independent minor/patch within a major.** Either side can ship a minor/patch
@@ -42,3 +48,48 @@ trigger both via a release matrix. Policy:
 See `agentforge/cli/version_check.py` (B3) for the scaffold-time compatibility
 warning. See the CLI's `__compatible_runtime__` constant and the runtime's
 `__compatible_cli__` constant for the floor/ceiling on each side.
+
+## Adopting the runtime in an existing flat-copy scaffold
+
+Projects scaffolded before runtime_mode landed (or with `runtime_mode: vendored`)
+carry the full module bodies inline. To adopt the runtime SDK without
+regenerating the project:
+
+1. **Pin the runtime in `requirements.txt` (and `pyproject.toml` if present):**
+   ```
+   agentforge-runtime>={major}.{minor}.0,<{major+1}.0.0
+   ```
+   Use the same floor your scaffold was generated against — check
+   `.agentforge-version` if present.
+
+2. **Replace the following module bodies with re-export stubs**, one at a time,
+   running your test suite after each:
+
+   | Scaffolded path                                  | Linked-mode stub                                                                 |
+   |--------------------------------------------------|----------------------------------------------------------------------------------|
+   | `backend/agents/base_agent.py`                   | `from agentforge_runtime.agents.base_agent import BaseAgent`                     |
+   | `backend/agents/registry.py`                     | `from agentforge_runtime.agents.registry import AgentRegistry` + keep `VALID_INTENTS` |
+   | `backend/llm/factory.py`                         | `from agentforge_runtime.llm.factory import *`                                   |
+   | `backend/graph/state.py`                         | `from agentforge_runtime.state import AgentState`                                |
+   | `backend/services/mcp_client.py`                 | `from agentforge_runtime.services.mcp_client import get_mcp_tools`               |
+   | `backend/security/prompt_secret_scanner.py`      | `from agentforge_runtime.security.prompt_secret_scanner import *`                |
+   | `backend/security/sanitizer.py`                  | `from agentforge_runtime.security.sanitizer import sanitize_for_log, pseudonymize_ip` |
+   | `backend/observability/logging.py`               | wire `configure_logging(project_name, context_fields, structured=True/False)` then re-export `RequestContext`, `get_logger`, `log_*` |
+   | `backend/observability/tracing.py`               | `configure_langfuse(...)` + `make_traced_runner(workflow_getter, project_name)`  |
+   | `backend/middleware/logging_middleware.py`       | swap inline imports to `agentforge_runtime.observability` + `.security.sanitizer` |
+
+3. **Verify imports**: every place that does `from observability.logging import RequestContext`
+   continues to work because the linked stubs re-export the same symbols.
+
+4. **Run your full test suite** and your local dev server. The dynamic
+   `RequestContext.get_<field>()` accessors (e.g. `get_user_id()`) keep working
+   because the runtime's `RequestContext` metaclass resolves them generically.
+
+5. **Optional**: regenerate the scaffold with the current CLI to pick up
+   ancillary template changes outside this migration (only the imports above are
+   strictly required).
+
+Migration is safe to do incrementally — every stub can ship as a separate
+commit. Pure-vendored projects continue to be supported indefinitely by setting
+`runtime_mode: vendored` (or `runtime_overrides` per-module) in `project.yaml`.
+
