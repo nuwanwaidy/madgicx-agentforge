@@ -42,10 +42,21 @@ def test_prompt_secret_scanner_not_emitted_when_flag_off():
 
 
 def test_prompt_secret_scanner_contains_expected_symbols():
-    """When the flag is on, the rendered file must define SecretLeakError and scan_prompt_for_secrets."""
+    """When the flag is on, the rendered file must expose SecretLeakError and scan_prompt_for_secrets.
+
+    Under linked emission (the new default), the rendered file re-exports both
+    symbols from agentforge_runtime.security.prompt_secret_scanner. This test
+    pins runtime_overrides so it inspects the vendored body where the class +
+    function are defined inline.
+    """
     base = load(FIXTURES_DIR / "full.yaml")
     new_sec = base.security.model_copy(update={"enable_prompt_secret_scan": True})
-    config = base.model_copy(update={"security": new_sec})
+    config = base.model_copy(
+        update={
+            "security": new_sec,
+            "runtime_overrides": {"prompt_secret_scanner": "vendored"},
+        }
+    )
 
     files = _render_dict(config)
     scanner_py = files[_SCANNER_KEY]

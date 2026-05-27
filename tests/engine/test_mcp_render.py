@@ -68,7 +68,12 @@ def _make_config_no_mcp() -> ProjectConfig:
 
 
 def _make_config_with_mcp() -> ProjectConfig:
-    """Config with one agent that has a tool with mcp_resource — predicate must be true."""
+    """Config with one agent that has a tool with mcp_resource — predicate must be true.
+
+    Pinned to runtime_overrides={"mcp_client": "vendored"} so the asserts in this
+    file continue to inspect the rendered mcp_client body. The linked stub
+    re-exports the runtime; the body-level assertions live in the runtime suite.
+    """
     return ProjectConfig(
         metadata=ProjectMetadata(
             name="mcp_project",
@@ -77,6 +82,7 @@ def _make_config_with_mcp() -> ProjectConfig:
             author="Test Author",
             email="test@example.com",
         ),
+        runtime_overrides={"mcp_client": "vendored"},
         agents=[
             AgentConfig(
                 key="sql",

@@ -1,3 +1,13 @@
+{% if module_mode["mcp_client"] == "linked" -%}
+"""mcp_client — re-exported from agentforge_runtime.services.mcp_client.
+
+WARNING: langchain-mcp-adapters is pre-1.0; the upstream contract is governed
+by the agentforge-runtime pin policy. See agentforge-runtime/UPGRADE.md.
+"""
+from agentforge_runtime.services.mcp_client import get_mcp_tools
+
+__all__ = ["get_mcp_tools"]
+{%- else -%}
 # WARNING: langchain-mcp-adapters is pre-1.0 and has renamed classes across minor releases.
 # Review this file after any upgrade. The classes StreamableHttpConnection and
 # MultiServerMCPClient are pinned to >=0.1.0,<0.2.0 — verify import names against
@@ -107,3 +117,4 @@ async def get_mcp_tools(auth_token: str | None = None) -> list[BaseTool]:
     except Exception:  # noqa: BLE001
         logger.exception("Failed to load MCP tools")
         return []
+{%- endif %}

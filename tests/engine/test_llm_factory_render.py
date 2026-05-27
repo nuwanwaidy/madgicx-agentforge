@@ -56,7 +56,12 @@ _BUILTIN_PROVIDERS = ["anthropic", "google", "ollama", "openai"]
 
 
 def _make_config() -> ProjectConfig:
-    """Build a minimal valid ProjectConfig sufficient to trigger rendering."""
+    """Build a minimal valid ProjectConfig sufficient to trigger rendering.
+
+    Pinned to runtime_overrides={"factory": "vendored"} so this file inspects
+    the vendored factory body. The linked stub re-exports from the runtime;
+    runtime-side assertions belong in agentforge-runtime/tests/test_factory.py.
+    """
     return ProjectConfig.model_validate(
         {
             "metadata": {
@@ -66,6 +71,7 @@ def _make_config() -> ProjectConfig:
                 "author": "Test Author",
                 "email": "test@example.com",
             },
+            "runtime_overrides": {"factory": "vendored"},
             "agents": [
                 {
                     "key": "search",
