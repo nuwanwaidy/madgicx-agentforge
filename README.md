@@ -53,16 +53,31 @@ A scaffolded project pins `agentforge-runtime>={floor}.0,<{major+1}.0.0` in its 
 
 ## Installation
 
-```bash
-# Install from PyPI (CLI + runtime; runtime is a dependency of every scaffold)
-pip install agentforge-scaffold agentforge-runtime
+The **runtime** is on PyPI (every scaffolded project pins it). The **CLI** is distributed from git — `pip install` it directly from the repo, or use `pipx` / `uvx` for an isolated install.
 
-# Or install from source (editable; both packages)
+```bash
+# 1. Runtime SDK — required to RUN any scaffolded project
+pip install agentforge-runtime
+
+# 2. CLI — required to GENERATE a project. Pick one:
+
+# 2a. Direct pip (installs into current env)
+pip install git+https://github.com/IndikaMaligaspe/agentforge.git
+
+# 2b. pipx (recommended — isolated venv, command on PATH)
+pipx install git+https://github.com/IndikaMaligaspe/agentforge.git
+
+# 2c. uvx (zero-install, runs from cache)
+uvx --from git+https://github.com/IndikaMaligaspe/agentforge.git agentforge new
+
+# 2d. Editable from source
 git clone https://github.com/IndikaMaligaspe/agentforge.git
 cd agentforge
 pip install -e .
 pip install -e ./agentforge-runtime
 ```
+
+> Why this split? The runtime is imported BY scaffolded projects at runtime, so it must be pip-resolvable from a public index. The CLI only runs during scaffold generation — git-install works fine. The PyPI name `agentforge` is unfortunately already claimed by an unrelated project; rather than fight for namespace, the CLI distribution stays on git.
 
 > The `agentforge-runtime` package only needs to be installed in environments that **run** scaffolded projects. If you only use `agentforge` to generate code that you then ship elsewhere, the scaffolded project's `requirements.txt` will pull `agentforge-runtime` for you at `pip install` time.
 
@@ -918,7 +933,9 @@ Workflow: [`.github/workflows/release.yml`](.github/workflows/release.yml). Ever
 3. Add an Argo / Jenkins / GitLab CI workflow inside your VPN that:
    - Pulls the build artifact from the GitHub Actions run (or rebuilds via `python -m build` against `agentforge-runtime/`).
    - Calls `scripts/publish_package.py --repo-url https://nexus.your-org/repository/pypi-hosted/` with `TWINE_USERNAME` / `TWINE_PASSWORD` from your secret store.
-4. Internal users `pip install agentforge-scaffold agentforge-runtime --index-url https://nexus.your-org/repository/pypi-hosted/simple/`.
+4. Internal users install:
+   - Runtime from Nexus: `pip install agentforge-runtime --index-url https://nexus.your-org/repository/pypi-hosted/simple/`
+   - CLI from your internal git (since the public CLI dist `agentforge-scaffold` isn't on public PyPI either, your internal mirror is the only place you'd be publishing it from anyway): `pip install git+https://internal-git.your-org/agentforge.git`. Or, if you do choose to publish the CLI to Nexus, add a second `publish_package.py` call in your Argo workflow with `--dist-dir dist/` after running `python -m build` at the repo root.
 
 Full Argo example + alternative recipes (alongside PyPI, internal-only, manual local-from-laptop) are in [`agentforge-runtime/UPGRADE.md`](agentforge-runtime/UPGRADE.md) under "Publishing to an internal index".
 
