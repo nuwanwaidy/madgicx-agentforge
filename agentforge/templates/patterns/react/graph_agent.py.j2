@@ -21,7 +21,11 @@ from __future__ import annotations
 from typing import Any, Annotated
 import operator
 
+{% if "anthropic" in used_providers %}
+from langchain_anthropic import ChatAnthropic
+{% else %}
 from langchain_openai import ChatOpenAI
+{% endif %}
 from langchain_core.messages import AIMessage, BaseMessage, SystemMessage
 from langchain_core.runnables import Runnable
 from langgraph.graph import StateGraph, END, START
@@ -68,7 +72,11 @@ def build_graph(
     Returns:
         A compiled LangGraph ``Runnable`` ready for ``.invoke`` / ``.astream``.
     """
+    {% if "anthropic" in used_providers %}
+    llm = ChatAnthropic(model=model, temperature=temperature)
+    {% else %}
     llm = ChatOpenAI(model=model, temperature=temperature)
+    {% endif %}
     if tools:
         llm = llm.bind_tools(tools, tool_choice=tool_choice)
 

@@ -60,6 +60,18 @@ TemplateMapEntry = Union[
 ]
 
 
+def _derive_provider_from_model(model: str) -> str:
+    """Transitional helper — Branch A1 only. Replaced by llm_provider schema field in A2.
+
+    Maps a model identifier to its LLM provider name using a conservative
+    prefix check.  Only ``claude-`` prefix routes to Anthropic; everything
+    else (gpt-*, o1-*, unknown) defaults to openai.
+    """
+    if model.startswith("claude-"):
+        return "anthropic"
+    return "openai"
+
+
 def _resolve_logging_template(config: ProjectConfig) -> str:
     """Swap between the stdlib and structlog logging templates based on flag."""
     if config.observability.structured_logging:
@@ -331,7 +343,8 @@ class TemplateRenderer:
 
         # Dynamic (per-agent) templates
         for agent in config.agents:
-            agent_ctx = {**ctx, "agent": agent.model_dump()}
+            agent_dict = {**agent.model_dump(), "derived_provider": _derive_provider_from_model(agent.llm_model)}
+            agent_ctx = {**ctx, "agent": agent_dict}
             content = self._render(env, "agent.py.j2", agent_ctx)
             results.append((Path(f"backend/agents/{agent.key}_agent.py"), content))
 
@@ -365,7 +378,8 @@ class TemplateRenderer:
         """
         env = self._get_env(config)
         ctx = self._build_context(config)
-        agent_ctx = {**ctx, "agent": agent.model_dump()}
+        agent_dict = {**agent.model_dump(), "derived_provider": _derive_provider_from_model(agent.llm_model)}
+        agent_ctx = {**ctx, "agent": agent_dict}
 
         results = []
         # The agent module itself
@@ -615,6 +629,12 @@ class TemplateRenderer:
         data["entry_screen_context_fields"] = (
             _entry.screen_context_fields if _entry is not None else None
         )
+        # Computed set of all LLM providers used by any agent — consumed by
+        # requirements.txt.j2 to gate provider-specific dependency blocks.
+        # Also includes the router provider so the condition is a single check.
+        data["used_providers"] = {
+            _derive_provider_from_model(a.llm_model) for a in config.agents
+        } | {config.workflow.router_llm_provider}
         return data
 
 

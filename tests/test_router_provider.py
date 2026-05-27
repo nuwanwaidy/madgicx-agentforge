@@ -52,8 +52,37 @@ def _render_original_router(ctx: dict) -> str:
     return env.from_string(orig_bytes.decode("utf-8")).render(**ctx)
 
 
+def _make_pure_openai_config() -> ProjectConfig:
+    """
+    Build a pure-openai ProjectConfig from full.yaml.
+
+    full.yaml includes an analytics_agent that uses a Claude model for
+    multi-provider coverage. Because A1.2 correctly derives used_providers
+    from all agent models (not just the router), using full.yaml verbatim
+    in pure-openai assertions would include langchain-anthropic. This helper
+    overrides every Claude-model agent to gpt-4o-mini so used_providers
+    resolves to {"openai"} only.
+    """
+    base = _load_config()
+    openai_only_agents = [
+        a.model_copy(update={"llm_model": LLMModel.GPT4O_MINI})
+        if a.llm_model.value.startswith("claude-")
+        else a
+        for a in base.agents
+    ]
+    return base.model_copy(update={"agents": openai_only_agents})
+
+
 class TestRouterDefaultProviderOpenAI:
-    """Tests for the default openai provider path — must be byte-identical to HEAD."""
+    """
+    Tests for the default openai provider path — must be byte-identical to HEAD.
+
+    Note: requirements.txt assertions use _make_pure_openai_config() rather than
+    _load_config() directly. full.yaml contains an analytics_agent backed by a Claude
+    model (multi-provider fixture); after A1.2 that correctly triggers langchain-anthropic
+    inclusion. To verify the pure-openai contract we override those agents to gpt-4o-mini.
+    Router template tests are unaffected (router_llm_provider drives router output only).
+    """
 
     def test_router_default_provider_openai_byte_identity(self):
         """
@@ -96,16 +125,18 @@ class TestRouterDefaultProviderOpenAI:
 
     def test_requirements_openai_structural_correctness(self):
         """
-        Rendering requirements.txt.j2 with the default openai provider must
-        contain the expected core packages and NOT include langchain-anthropic.
+        Rendering requirements.txt.j2 for a pure-openai project must contain the
+        expected core packages and NOT include langchain-anthropic.
 
         NOTE: The requirements.txt.j2 template was intentionally updated in
         TODO-v2-2 to bump langgraph to >=0.2 (required by langgraph.prebuilt.ToolNode
         used by the react pattern overlay) and to add langchain-openai>=0.1.0.
         A strict byte-identity check against git HEAD would fail by design here;
         structural assertions are the correct guard for this template.
+
+        Uses _make_pure_openai_config() — see class docstring for rationale.
         """
-        config = _load_config()
+        config = _make_pure_openai_config()
         renderer = TemplateRenderer()
         ctx = renderer._build_context(config)
         rendered = _render_requirements(renderer, ctx)
@@ -116,12 +147,16 @@ class TestRouterDefaultProviderOpenAI:
         assert "langchain-openai>=0.1.0" in rendered
         assert "openai>=1.12.0" in rendered
 
-        # The openai path must NOT include the anthropic adapter.
+        # The pure-openai path must NOT include the anthropic adapter.
         assert "langchain-anthropic" not in rendered
 
     def test_requirements_openai_no_langchain_anthropic(self):
-        """The openai path must NOT include langchain-anthropic in requirements."""
-        config = _load_config()
+        """
+        A pure-openai project must NOT include langchain-anthropic in requirements.
+
+        Uses _make_pure_openai_config() — see class docstring for rationale.
+        """
+        config = _make_pure_openai_config()
         renderer = TemplateRenderer()
         ctx = renderer._build_context(config)
         rendered = _render_requirements(renderer, ctx)
