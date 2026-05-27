@@ -37,7 +37,13 @@ from jinja2 import (
 )
 from rich.console import Console
 
-from ..schema.models import ProjectConfig, AgentConfig, LEGACY_DEFAULT_PATTERN, is_valid_pattern
+from ..schema.models import (
+    AgentConfig,
+    LEGACY_DEFAULT_PATTERN,
+    MIGRATABLE_RUNTIME_MODULES,
+    ProjectConfig,
+    is_valid_pattern,
+)
 from . import resolve_pattern
 from .filters import snake_case, pascal_case, upper_snake
 from ..cli.providers_meta import PROVIDERS, capabilities_for
@@ -649,6 +655,12 @@ class TemplateRenderer:
         data["router_capabilities"] = dataclasses.asdict(
             capabilities_for(config.workflow.router_llm_provider)
         )
+        # Per-module emission mode (Phase B). Default to runtime_mode for each
+        # migratable module; per-module overrides win when present.
+        data["module_mode"] = {
+            slug: config.runtime_overrides.get(slug, config.runtime_mode)
+            for slug in MIGRATABLE_RUNTIME_MODULES
+        }
         return data
 
 

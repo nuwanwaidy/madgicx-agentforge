@@ -1134,6 +1134,28 @@
       "description": "Emit a typed Pydantic-Settings module at backend/config/settings.py with SecretStr-typed keys, .env auto-load, and empty-string-rejecting validators. Off by default to preserve existing scattered os.environ.get() patterns; opt in for projects adopting the new convention.",
       "title": "Enable Settings Module",
       "type": "boolean"
+    },
+    "runtime_mode": {
+      "default": "linked",
+      "description": "How scaffolded projects consume runtime modules. 'linked' (default) imports from the agentforge-runtime SDK; 'vendored' inlines the full module body into the scaffolded tree. Per-module overrides via `runtime_overrides`.",
+      "enum": [
+        "linked",
+        "vendored"
+      ],
+      "title": "Runtime Mode",
+      "type": "string"
+    },
+    "runtime_overrides": {
+      "additionalProperties": {
+        "enum": [
+          "linked",
+          "vendored"
+        ],
+        "type": "string"
+      },
+      "description": "Per-module override of `runtime_mode`. Keys are module slugs from MIGRATABLE_RUNTIME_MODULES (e.g. 'base_agent', 'registry'). Unknown keys raise ValueError.",
+      "title": "Runtime Overrides",
+      "type": "object"
     }
   },
   "required": [
