@@ -38,6 +38,9 @@ class ProviderMeta:
     name: str
     capabilities: Capabilities
     env_vars: tuple[EnvVar, ...]  # tuple, not list, so the dataclass stays hashable
+    # PEP 508 requirement strings (e.g. "langchain-openai>=0.1.0"). Consumed by
+    # the scaffold-time templates for requirements.txt and pyproject.toml.
+    pip_packages: tuple[str, ...] = ()
 
 
 PROVIDERS: dict[str, ProviderMeta] = {
@@ -51,6 +54,7 @@ PROVIDERS: dict[str, ProviderMeta] = {
             supports_json_mode=True,
         ),
         env_vars=(EnvVar("OPENAI_API_KEY", required=True, secret=True),),
+        pip_packages=("langchain-openai>=0.1.0", "openai>=1.12.0"),
     ),
     "anthropic": ProviderMeta(
         name="anthropic",
@@ -62,6 +66,7 @@ PROVIDERS: dict[str, ProviderMeta] = {
             supports_json_mode=False,
         ),
         env_vars=(EnvVar("ANTHROPIC_API_KEY", required=True, secret=True),),
+        pip_packages=("langchain-anthropic>=0.1.0,<0.4.0",),
     ),
     "google": ProviderMeta(
         name="google",
@@ -73,6 +78,7 @@ PROVIDERS: dict[str, ProviderMeta] = {
             supports_json_mode=True,
         ),
         env_vars=(EnvVar("GOOGLE_API_KEY", required=True, secret=True),),
+        pip_packages=("langchain-google-genai>=1.0.0",),
     ),
     "ollama": ProviderMeta(
         name="ollama",
@@ -84,6 +90,7 @@ PROVIDERS: dict[str, ProviderMeta] = {
             supports_json_mode=False,
         ),
         env_vars=(EnvVar("OLLAMA_BASE_URL", required=False, secret=False),),
+        pip_packages=("langchain-ollama>=0.1.0",),
     ),
 }
 

@@ -36,8 +36,20 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # === LLM provider keys ===
-    openai_api_key: SecretStr = Field(...)
+    # === LLM provider keys (driven by used_providers_meta) ===
+{% for p in used_providers_meta %}
+{% for ev in p.env_vars %}
+{% if ev.secret and ev.required %}
+    {{ ev.name | lower }}: SecretStr = Field(...)
+{% elif ev.secret and not ev.required %}
+    {{ ev.name | lower }}: Optional[SecretStr] = Field(default=None)
+{% elif ev.required %}
+    {{ ev.name | lower }}: str = Field(...)
+{% else %}
+    {{ ev.name | lower }}: Optional[str] = Field(default=None)
+{% endif %}
+{% endfor %}
+{% endfor %}
 
     # === Database ===
     {{ db_connection_env_var | lower }}: str = Field(...)
@@ -95,7 +107,13 @@ class Settings(BaseSettings):
 {% endif %}
 
     @field_validator(
-        "openai_api_key",
+{% for p in used_providers_meta %}
+{% for ev in p.env_vars %}
+{% if ev.secret and ev.required %}
+        "{{ ev.name | lower }}",
+{% endif %}
+{% endfor %}
+{% endfor %}
 {% if security.enable_auth and security.auth_type == "api_key" %}
         "{{ security.api_key_env_var | lower }}",
 {% endif %}

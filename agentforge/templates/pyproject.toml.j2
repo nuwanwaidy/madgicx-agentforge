@@ -25,7 +25,11 @@ dependencies = [
   "uvicorn[standard]>=0.29",
   "pydantic>=2.7",
   "langgraph>=0.1",
-  "langchain-openai>=0.1",
+  {% for p in used_providers_meta %}
+  {% for pkg in p.pip_packages %}
+  "{{ pkg }}",
+  {% endfor %}
+  {% endfor %}
   "sqlalchemy>=2.0",
   "alembic>=1.13",
   {% if db_backend == "postgres" %}

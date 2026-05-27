@@ -40,7 +40,7 @@ from rich.console import Console
 from ..schema.models import ProjectConfig, AgentConfig, LEGACY_DEFAULT_PATTERN, is_valid_pattern
 from . import resolve_pattern
 from .filters import snake_case, pascal_case, upper_snake
-from ..cli.providers_meta import capabilities_for
+from ..cli.providers_meta import PROVIDERS, capabilities_for
 
 console = Console()
 
@@ -632,6 +632,15 @@ class TemplateRenderer:
         data["used_providers"] = {
             a.llm_provider for a in config.agents
         } | {config.workflow.router_llm_provider}
+        # Per-provider scaffold metadata for the providers actually in use —
+        # deterministic ordering (sorted by name) so rendered output is stable.
+        # Unknown providers (i.e. not in PROVIDERS) are silently skipped here;
+        # the schema-level validator already warns at parse time.
+        data["used_providers_meta"] = [
+            dataclasses.asdict(PROVIDERS[p])
+            for p in sorted(data["used_providers"])
+            if p in PROVIDERS
+        ]
         # Project-level capability flags driven by the router's provider — used by
         # templates that aren't agent-scoped (e.g. validation_node).
         # capabilities_for returns a Capabilities dataclass; convert to dict so
