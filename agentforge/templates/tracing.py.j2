@@ -1,5 +1,54 @@
 {# tracing.py.j2 - Tracing configuration for the application #}
+{% if module_mode["tracing"] == "linked" -%}
+"""Tracing for {{ project_name }} — wired through agentforge_runtime.observability.tracing.
+
+The Langfuse client, trace tag propagation, and OpenTelemetry attribute
+hand-off live in the runtime. This module configures the client at import
+time (when tracing is enabled) and exposes ``trace_agent_run(query)`` which
+invokes the project's compiled workflow graph.
+"""
 {% if enable_tracing %}
+import os
+
+from dotenv import load_dotenv
+from agentforge_runtime.observability.tracing import (
+    configure_langfuse,
+    make_traced_runner,
+)
+
+load_dotenv()
+
+configure_langfuse(
+    public_key=os.getenv("LANGFUSE_PUBLIC_KEY"),
+    secret_key=os.getenv("LANGFUSE_SECRET_KEY"),
+    host=os.getenv("LANGFUSE_HOST"),
+)
+
+
+def _get_workflow():
+    # Lazy import avoids a circular dep with graph.workflow at module-import time.
+    from graph.workflow import get_workflow
+    return get_workflow()
+
+
+trace_agent_run = make_traced_runner(
+    _get_workflow,
+    project_name="{{ project_name }}",
+    propagate_fields=[{% for field in context_fields %}"{{ field }}"{% if not loop.last %}, {% endif %}{% endfor %}],
+)
+{% else %}
+"""Tracing is disabled in this project configuration.
+
+To enable tracing, set observability.enable_tracing=True in your project.yaml.
+"""
+from agentforge_runtime.observability import noop_observe as observe
+
+
+def trace_agent_run(query):
+    from graph.workflow import get_workflow
+    return get_workflow().invoke({"query": query})
+{% endif %}
+{%- elif enable_tracing %}
 from langfuse import Langfuse
 from langfuse import observe, get_client, propagate_attributes
 from langfuse.langchain import CallbackHandler

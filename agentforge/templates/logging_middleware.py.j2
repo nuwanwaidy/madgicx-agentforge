@@ -13,11 +13,16 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 import time
 import traceback
+{% if module_mode["logging_middleware"] == "linked" %}
+from agentforge_runtime.observability import RequestContext, get_logger
+from agentforge_runtime.security.sanitizer import {% if enable_ip_pseudonymization %}pseudonymize_ip, {% endif %}sanitize_for_log
+{% else %}
 from observability.logging import get_logger, RequestContext
+from security.sanitizer import {% if enable_ip_pseudonymization %}pseudonymize_ip, {% endif %}sanitize_for_log
+{% endif %}
 {% if structured_logging %}
 from structlog.contextvars import clear_contextvars
 {% endif %}
-from security.sanitizer import {% if enable_ip_pseudonymization %}pseudonymize_ip, {% endif %}sanitize_for_log
 
 # Initialize logger
 logger = get_logger(__name__)
