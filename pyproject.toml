@@ -5,9 +5,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agentforge"
+name = "agentforge-scaffold"
 version = "0.1.0"
-description = "CLI tool for scaffolding production-grade agentic Python projects"
+description = "CLI tool for scaffolding production-grade agentic Python projects (import name: `agentforge`)"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
