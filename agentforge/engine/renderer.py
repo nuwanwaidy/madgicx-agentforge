@@ -673,6 +673,14 @@ class TemplateRenderer:
             slug: config.runtime_overrides.get(slug, config.runtime_mode)
             for slug in MIGRATABLE_RUNTIME_MODULES
         }
+        # B3: version markers — scaffolded projects record the CLI version that
+        # produced them and the runtime major.minor floor the emission was made
+        # against. Used by version-skew detection and migration tooling.
+        from .. import __compatible_runtime__, __version__ as _cli_version
+        data["agentforge_cli_version"] = _cli_version
+        data["agentforge_runtime_floor"] = (
+            f"{__compatible_runtime__[0]}.{__compatible_runtime__[1]}"
+        )
         return data
 
 
@@ -687,7 +695,8 @@ STATIC_TEMPLATE_MAP: list[TemplateMapEntry] = [
     # Required so that Python treats each directory as a regular package,
     # enabling both absolute imports (with backend/ on sys.path) and relative
     # imports (e.g. `from ..state import AgentState`).
-    ("__init__.py.j2",                "backend/__init__.py"),
+    ("backend_init.py.j2",            "backend/__init__.py"),
+    ("agentforge_version.j2",         ".agentforge-version"),
     ("agents_init.py.j2",             "backend/agents/__init__.py"),
     ("__init__.py.j2",                "backend/graph/__init__.py"),
     ("__init__.py.j2",                "backend/graph/nodes/__init__.py"),

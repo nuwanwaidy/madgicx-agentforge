@@ -21,6 +21,7 @@ classifiers = [
   "Programming Language :: Python :: {{ python_version }}",
 ]
 dependencies = [
+  "agentforge-runtime>={{ agentforge_runtime_floor }}.0,<{{ agentforge_runtime_floor.split('.')[0] | int + 1 }}.0.0",
   "fastapi>=0.110",
   "uvicorn[standard]>=0.29",
   "pydantic>=2.7",

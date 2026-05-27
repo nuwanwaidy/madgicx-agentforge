@@ -1,5 +1,6 @@
 {
   "files": {
+    ".agentforge-version": "b36493927628f279971c2c966367129c6ae644f28f48c8aa922ed8f96b7cf0af",
     ".env.example": "f03e7d7b2f4e336d93849d7b32c1d076cacc3462a26d7052a35528ea6033cf03",
     ".github/workflows/ci.yml": "f9071909703cae64a358679b90c515be565e617e446b641869880739ede400a8",
     ".gitignore": "69c618ee9d7a7238904293e93fa83d7110ece268457ee8b8103f8c2d8b6208ae",
@@ -7,7 +8,7 @@
     ".secretscanignore": "f1dbce840767677814fff581cd7e6b9d9849bc1c34ed03ab7ac183261df3388e",
     "Makefile": "5240c22047d8f2928cdf60fd650bf131a0e2ad7214b1a7cebc8f651b9f3b9e31",
     "README.md": "c080fec1891cf132e7154a6de3cf3219c580e7f3cf51d541b109bf21c4da18bc",
-    "backend/__init__.py": "4f245e3dd612ae877948fdf7cb4050dc1cf0b4e3798652b0d103d4a711839b52",
+    "backend/__init__.py": "2aa614bd160d2d61dabc0cfab87f9bc5d81db633b29bfafe7fdead5ec81998a3",
     "backend/agents/__init__.py": "a4e72ad0fb8bb454a56948b098c7c9946ded12b425d87caed448907470a93b8b",
     "backend/agents/audience_analyzer_agent.py": "09c426937ea666bd020f9bb1cfd2caad49b05df5cef998e593c47a8d9289c8ae",
     "backend/agents/base_agent.py": "d0755d0b53aa923793139efa4775c01ef867c748edcd419100def6bb2e359b9f",
@@ -41,6 +42,6 @@
     "backend/services/http_tool.py": "8d7f182eb4fb88f2811066a3625743b43cf6ae2b4705691dd01ee9f147c82c31",
     "backend/services/mcp_client.py": "dddf6fd759bf6a5118e69bcddd3761cea972dd4fe25300199332ade0037deb31",
     "backend/services/tool_registry.py": "c2df203e78790110322faf1a7b3d88d597c3cad3d54166cf147aaa76234a2513",
-    "requirements.txt": "83690cceba31d626e52874ac5ee326c892bb6e032f41df17540d3adb161e33e0"
+    "requirements.txt": "2d1aed3c60a5267c66d79732fbbedaa5d449768b6a85da480a9d189ce26813a4"
   }
 }

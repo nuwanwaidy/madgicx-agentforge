@@ -1,5 +1,6 @@
 {
   "files": {
+    ".agentforge-version": "b36493927628f279971c2c966367129c6ae644f28f48c8aa922ed8f96b7cf0af",
     ".env.example": "c8e7f0edd4bfc493b98bc213d6a9f5734cdd65d879e3fe4c2417cfd4d5f8ce8d",
     ".github/workflows/ci.yml": "f9071909703cae64a358679b90c515be565e617e446b641869880739ede400a8",
     ".gitignore": "69c618ee9d7a7238904293e93fa83d7110ece268457ee8b8103f8c2d8b6208ae",
@@ -9,7 +10,7 @@
     "Makefile": "99d27c6ecb0bef203c3d2defd8a53e1324d1b8c2330a23220d6b39056b398d2c",
     "README.md": "148c64b7cbbe9333061cb1adb60b70a2c1eca2829fb78245fd98d744c270dc51",
     "alembic.ini": "cfee015b115eca2c2e57c140ff0b915cc6059f6c71462f88bd771df619f994c6",
-    "backend/__init__.py": "4f245e3dd612ae877948fdf7cb4050dc1cf0b4e3798652b0d103d4a711839b52",
+    "backend/__init__.py": "2aa614bd160d2d61dabc0cfab87f9bc5d81db633b29bfafe7fdead5ec81998a3",
     "backend/agents/__init__.py": "a4e72ad0fb8bb454a56948b098c7c9946ded12b425d87caed448907470a93b8b",
     "backend/agents/base_agent.py": "d0755d0b53aa923793139efa4775c01ef867c748edcd419100def6bb2e359b9f",
     "backend/agents/registry.py": "3f80d31671c50436989bfcd9b3fe21d354dcb9d1498f166b5b83a1a75bdb842f",
@@ -60,6 +61,6 @@
     "backend/tests/benchmarks/test_graph_agent.py": "e96d19db0f9e184318e9d7a450c94e8ddc2d450ed5a8cf7cee0c1ba8848b468d",
     "backend/tests/benchmarks/trigger_command.py": "5bce727768a9908f4613b4b2fa24e078f11a63f427e9a5384df06adcd9152b4b",
     "backend/tests/benchmarks/utils.py": "d7e1b8e7159201df7f9921f1d0bca1e963d127386226fc20e0eefb58ecfbb86e",
-    "requirements.txt": "22f7e94d0242225dadacc8717a10a4df48bbfd6c9956d0da74473f0f94c25dc6"
+    "requirements.txt": "a74a2cee3d69e0e8ae873fa1096bddb5e2fa233e8c501169dbbbcc694ee05416"
   }
 }

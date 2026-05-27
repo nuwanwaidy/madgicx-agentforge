@@ -16,6 +16,7 @@ from ..schema.loader import load
 from ..engine.renderer import TemplateRenderer
 from ..writer.scaffold import ScaffoldWriter
 from ..utils.git import init_repo
+from .version_check import check_runtime_compatibility
 
 new_app = typer.Typer()
 console = Console()
@@ -53,6 +54,7 @@ def new(
         agentforge new --overwrite
         agentforge new --git-init
     """
+    check_runtime_compatibility()
     project_config = load(config)          # validates schema
     out_dir = output or Path(project_config.metadata.name)
 
