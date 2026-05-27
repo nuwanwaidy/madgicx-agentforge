@@ -12,7 +12,11 @@ from __future__ import annotations
 from typing import Any, Annotated
 import operator
 
+{% if agent.derived_provider == "anthropic" %}
+from langchain_anthropic import ChatAnthropic
+{% else %}
 from langchain_openai import ChatOpenAI
+{% endif %}
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage, BaseMessage
 from langchain_core.tools import tool
 from langgraph.graph import StateGraph, END, START
@@ -64,7 +68,11 @@ def _build_graph():
     _tool_choice: str = "{{ react_tool_choice }}"
     _temperature: float = {{ react_temperature }}
 
+    {% if agent.derived_provider == "anthropic" %}
+    llm = ChatAnthropic(model="{{ agent.llm_model }}", temperature=_temperature)
+    {% else %}
     llm = ChatOpenAI(model="{{ agent.llm_model }}", temperature=_temperature)
+    {% endif %}
     if _TOOLS:
         llm = llm.bind_tools(_TOOLS, tool_choice=_tool_choice)
 
