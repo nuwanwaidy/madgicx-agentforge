@@ -4,6 +4,11 @@ uvicorn[standard]>=0.27.0
 pydantic>=2.7.0
 python-dotenv>=1.0.0
 
+# AgentForge runtime SDK — base classes, provider factory, observability,
+# RequestContext, middleware, security utilities. Floor pinned to the major.minor
+# this scaffold was generated against; bump on regen.
+agentforge-runtime>={{ agentforge_runtime_floor }}.0,<{{ agentforge_runtime_floor.split('.')[0] | int + 1 }}.0.0
+
 # LangChain and LangGraph
 langchain>=0.1.0
 langchain-core>=0.1.0

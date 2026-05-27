@@ -1,5 +1,6 @@
 {
   "files": {
+    ".agentforge-version": "b36493927628f279971c2c966367129c6ae644f28f48c8aa922ed8f96b7cf0af",
     ".env.example": "e07bcfc71df781302ac779c1847b646fcd27d39e3922ba20ffb6333ea60b8ba4",
     ".github/workflows/ci.yml": "f9071909703cae64a358679b90c515be565e617e446b641869880739ede400a8",
     ".gitignore": "69c618ee9d7a7238904293e93fa83d7110ece268457ee8b8103f8c2d8b6208ae",
@@ -8,7 +9,7 @@
     ".secretscanignore": "f1dbce840767677814fff581cd7e6b9d9849bc1c34ed03ab7ac183261df3388e",
     "Makefile": "5240c22047d8f2928cdf60fd650bf131a0e2ad7214b1a7cebc8f651b9f3b9e31",
     "README.md": "c29568bfd931f06af7e979408e429285b797ff90ed46cfe0852ac59b5b4cfb0e",
-    "backend/__init__.py": "4f245e3dd612ae877948fdf7cb4050dc1cf0b4e3798652b0d103d4a711839b52",
+    "backend/__init__.py": "2aa614bd160d2d61dabc0cfab87f9bc5d81db633b29bfafe7fdead5ec81998a3",
     "backend/agents/__init__.py": "a4e72ad0fb8bb454a56948b098c7c9946ded12b425d87caed448907470a93b8b",
     "backend/agents/base_agent.py": "d0755d0b53aa923793139efa4775c01ef867c748edcd419100def6bb2e359b9f",
     "backend/agents/copilot_agent.py": "968fa4b409e9aac186b80ebf3208e7e201f12b57465af0c2bd3543ce801582ce",
@@ -44,6 +45,6 @@
     "backend/services/tool_registry.py": "e88dca0ed75482a51928f3dace37bfa0b4815ab31f3a5315e76981b7f40b7a5f",
     "backend/tests/__init__.py": "4f245e3dd612ae877948fdf7cb4050dc1cf0b4e3798652b0d103d4a711839b52",
     "backend/tests/test_structlog_setup.py": "5389e6412dfd45180787ad0f21b12e7fb3756ccab5146d2d49a7c889b2e483f8",
-    "requirements.txt": "aeca6b1780838101ea34b26be1dd9785d92251efe6d7ffe2ab4726d6f22e19ec"
+    "requirements.txt": "ec7878d7f105bdc9e6c140ca154d8bfe8c8e02c2a0b5c25c03b489462333ee41"
   }
 }
