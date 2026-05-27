@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agentforge-runtime"
+version = "0.1.0"
+description = "Runtime library for projects scaffolded by AgentForge. Provides base classes, the LLM provider factory, and shared utilities."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "AgentForge contributors" },
+]
+keywords = ["agents", "langchain", "langgraph", "llm", "agentforge"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Typing :: Typed",
+]
+
+# LangChain version pinning policy: tight pin to a single langchain-core major.
+# Quarterly review cadence, emergency-security override allowed. See UPGRADE.md.
+# The canary CI workflow (.github/workflows/langchain-canary.yml) tests against
+# langchain-core@latest daily and opens an issue on break — it does NOT gate releases.
+dependencies = [
+    "langchain-core>=0.3.0,<0.4.0",
+    "pydantic>=2.7.0",
+    "structlog>=24.1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/IndikaMaligaspe/agentforge"
+Repository = "https://github.com/IndikaMaligaspe/agentforge"
+
+[tool.hatch.build.targets.wheel]
+packages = ["agentforge_runtime"]

@@ -599,6 +599,10 @@ _PATTERN_LITERALS = Literal["react", "workflow", "fanout", "orchestrator", "plan
 """Canonical set of execution pattern names. Used as a type alias for field declarations."""
 
 LEGACY_DEFAULT_PATTERN: Final[str] = "orchestrator"
+
+# Module slugs eligible for linked/vendored emission via runtime_mode /
+# runtime_overrides. Grown as Phase B migrates more modules into agentforge-runtime.
+MIGRATABLE_RUNTIME_MODULES: Final[frozenset[str]] = frozenset({"base_agent", "registry"})
 """The implicit pattern used for configs that predate the v2 `pattern` top-level key.
 This is the single source of truth for the literal string — all other modules must
 import this constant rather than hardcoding the string.
@@ -1043,6 +1047,35 @@ class ProjectConfig(BaseModel):
             "convention."
         ),
     )
+
+    runtime_mode: Literal["linked", "vendored"] = Field(
+        default="linked",
+        description=(
+            "How scaffolded projects consume runtime modules. 'linked' (default) "
+            "imports from the agentforge-runtime SDK; 'vendored' inlines the "
+            "full module body into the scaffolded tree. Per-module overrides "
+            "via `runtime_overrides`."
+        ),
+    )
+    runtime_overrides: dict[str, Literal["linked", "vendored"]] = Field(
+        default_factory=dict,
+        description=(
+            "Per-module override of `runtime_mode`. Keys are module slugs from "
+            "MIGRATABLE_RUNTIME_MODULES (e.g. 'base_agent', 'registry'). "
+            "Unknown keys raise ValueError."
+        ),
+    )
+
+    @field_validator("runtime_overrides")
+    @classmethod
+    def _validate_runtime_override_keys(cls, v: dict[str, str]) -> dict[str, str]:
+        unknown = set(v) - MIGRATABLE_RUNTIME_MODULES
+        if unknown:
+            raise ValueError(
+                f"Unknown runtime_overrides keys: {sorted(unknown)}. "
+                f"Known modules: {sorted(MIGRATABLE_RUNTIME_MODULES)}."
+            )
+        return v
 
     # ── backwards-compat validator ─────────────────────────────────────────────
 

@@ -1,3 +1,9 @@
+{% if module_mode["base_agent"] == "linked" -%}
+"""BaseAgent — re-exported from agentforge_runtime.agents.base_agent."""
+from agentforge_runtime.agents.base_agent import BaseAgent
+
+__all__ = ["BaseAgent"]
+{%- else -%}
 """
 BaseAgent — Abstract Base Class for all agents in {{ project_name }}.
 """
@@ -18,3 +24,4 @@ class BaseAgent(ABC):
 
     @abstractmethod
     def run(self, query: str) -> Dict[str, Any]: ...
+{%- endif %}
