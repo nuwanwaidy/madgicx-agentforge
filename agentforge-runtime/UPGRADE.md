@@ -49,6 +49,77 @@ See `agentforge/cli/version_check.py` (B3) for the scaffold-time compatibility
 warning. See the CLI's `__compatible_runtime__` constant and the runtime's
 `__compatible_cli__` constant for the floor/ceiling on each side.
 
+## Publishing to an internal index (Nexus / Artifactory / devpi)
+
+The release flow is **build once, publish anywhere**. The public GitHub Actions
+workflow (`.github/workflows/release.yml`) builds wheel + sdist on a
+`runtime-v*` tag, uploads them as a workflow artifact named
+`agentforge-runtime-dist`, and (by default) publishes to PyPI via OIDC trusted
+publishing.
+
+To mirror the same artifacts to an internal index — either alongside PyPI or
+instead of it — call `agentforge-runtime/scripts/publish_package.py` with your
+index URL. Same script, any twine-compatible index.
+
+### Public + internal (alongside)
+
+Keep PyPI publishing on (default), then add a downstream job in your
+internal CI (Argo / Jenkins / GitLab CI) that:
+
+1. Watches GitHub Releases or the `agentforge-runtime-dist` workflow artifact.
+2. Downloads the artifact (the built wheel + sdist).
+3. Runs from inside your VPN:
+
+   ```bash
+   export TWINE_USERNAME=your-nexus-user
+   export TWINE_PASSWORD=$NEXUS_TOKEN
+   python agentforge-runtime/scripts/publish_package.py \
+       --repo-url https://nexus.your-org/repository/pypi-hosted/ \
+       --dist-dir ./downloaded-dist
+   ```
+
+### Internal only (no PyPI)
+
+Fork or import this repo into your internal git. Either:
+
+- **Disable PyPI publishing** by setting the GitHub Actions repository variable
+  `PUBLISH_TO_PYPI=false` (`Settings → Secrets and variables → Actions →
+  Variables`). The build step still runs and uploads artifacts; the PyPI step
+  is skipped.
+- **Or delete `release.yml` entirely** and orchestrate the build via your
+  internal CI (Argo workflow, Jenkins pipeline, etc.). The build is plain
+  `python -m build` inside `agentforge-runtime/`; the publish is the script
+  above pointed at your Nexus.
+
+### Argo example
+
+```yaml
+- name: build
+  template: build-wheel
+  arguments:
+    parameters:
+      - {name: ref, value: "{{workflow.parameters.tag}}"}
+
+- name: publish-nexus
+  template: run-script
+  arguments:
+    parameters:
+      - name: cmd
+        value: |
+          python agentforge-runtime/scripts/publish_package.py \
+            --repo-url https://nexus.example/repository/pypi-hosted/ \
+            --skip-existing
+      - {name: env, value: "TWINE_USERNAME,TWINE_PASSWORD"}
+```
+
+Auth is twine-standard: `TWINE_USERNAME` + `TWINE_PASSWORD` from a secret store
+(Argo secrets, Vault, etc.). For token-based registries use the literal
+`TWINE_USERNAME=__token__` + the token as the password.
+
+The script is a thin wrapper (~30 lines) — read
+`agentforge-runtime/scripts/publish_package.py` if you need to customize
+behavior (extra repos, signing, attestations, etc.).
+
 ## Adopting the runtime in an existing flat-copy scaffold
 
 Projects scaffolded before runtime_mode landed (or with `runtime_mode: vendored`)

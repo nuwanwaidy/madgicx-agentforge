@@ -1,8 +1,10 @@
 name: release
 
-# Mono-repo release workflow. Tags trigger BOTH the CLI and runtime builds via
-# a matrix. Patch releases on either side ship as a paired tag — see
-# agentforge-runtime/UPGRADE.md "Releases" for the policy.
+# Mono-repo release workflow for the PUBLIC repo. Tags trigger build + publish
+# to PyPI via OIDC trusted publishing. Internal mirrors (Nexus / Artifactory /
+# devpi / etc.) use the SAME build artifacts via
+# `agentforge-runtime/scripts/publish_package.py` — see UPGRADE.md
+# "Publishing to an internal index" for the Argo / Jenkins recipe.
 #
 # Tag formats:
 #   cli-vX.Y.Z      → publish agentforge X.Y.Z
@@ -19,7 +21,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/cli-v')
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
+      id-token: write   # PyPI trusted publishing
       contents: read
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +35,15 @@ jobs:
           python -m pip install --upgrade pip build
           python -m build
 
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: agentforge-dist
+          path: dist/
+          retention-days: 30
+
       - name: Publish agentforge to PyPI
+        if: vars.PUBLISH_TO_PYPI != 'false'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/
@@ -42,7 +52,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/runtime-v')
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
+      id-token: write   # PyPI trusted publishing
       contents: read
     steps:
       - uses: actions/checkout@v4
@@ -57,7 +67,15 @@ jobs:
           python -m pip install --upgrade pip build
           python -m build
 
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: agentforge-runtime-dist
+          path: agentforge-runtime/dist/
+          retention-days: 30
+
       - name: Publish agentforge-runtime to PyPI
+        if: vars.PUBLISH_TO_PYPI != 'false'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: agentforge-runtime/dist/
