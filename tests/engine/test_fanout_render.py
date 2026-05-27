@@ -36,7 +36,6 @@ from agentforge.schema.models import (
     AgentConfig,
     DatabaseConfig,
     FanoutConfig,
-    LLMModel,
     ProjectConfig,
     ProjectMetadata,
     WorkflowConfig,

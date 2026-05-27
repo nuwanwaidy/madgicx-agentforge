@@ -14,7 +14,7 @@ import yaml
 
 from agentforge.engine.renderer import TemplateRenderer
 from agentforge.schema.models import (
-    AgentConfig, LLMModel, ProjectConfig, ProjectMetadata,
+    AgentConfig, ProjectConfig, ProjectMetadata,
     DatabaseConfig, WorkflowConfig, APIConfig, ObservabilityConfig,
     SecurityConfig, CiConfig, DevelopmentConfig,
 )
@@ -35,7 +35,7 @@ def _make_config(pre_commit: bool) -> ProjectConfig:
             AgentConfig(
                 key="sql",
                 class_name="SqlAgent",
-                llm_model=LLMModel.GPT4O_MINI,
+                llm_model="gpt-4o-mini",
                 system_prompt="You are a helpful assistant.",
                 needs_validation=False,
             )

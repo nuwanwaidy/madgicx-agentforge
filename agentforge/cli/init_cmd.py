@@ -33,7 +33,7 @@ from rich.console import Console
 from rich.panel import Panel
 from ..prompts.wizard import run_wizard
 from ..schema.loader import dump
-from ..schema.models import ProjectConfig, AgentConfig, LLMModel, pattern_supports_feedback_loop
+from ..schema.models import ProjectConfig, AgentConfig, pattern_supports_feedback_loop
 from .flags import (
     flags_to_config_patch,
     ORCHESTRATOR_KIND_CHOICES,
@@ -154,7 +154,7 @@ def _build_config_from_flags(
             {
                 "key": a["key"],
                 "class_name": a["class_name"],
-                "llm_model": LLMModel.GPT4O_MINI.value,
+                "llm_model": "gpt-4o-mini",
                 "tools": a.get("tools", []),
             }
             for a in raw_agents
@@ -171,7 +171,7 @@ def _build_config_from_flags(
             {
                 "key": default_key,
                 "class_name": default_class,
-                "llm_model": LLMModel.GPT4O_MINI.value,
+                "llm_model": "gpt-4o-mini",
                 "tools": [],
             }
         ]

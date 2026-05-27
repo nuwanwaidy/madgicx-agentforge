@@ -22,7 +22,7 @@ def test_all_flags_on_integration():
     # Sanity: fixture carries the expected flag values.
     assert cfg.observability.structured_logging is True
     assert cfg.workflow.router_llm_provider == "anthropic"
-    assert cfg.workflow.router_llm_model.value.startswith("claude-")
+    assert cfg.workflow.router_llm_model.startswith("claude-")
     assert cfg.enable_provider_registry is True
 
     r = TemplateRenderer()

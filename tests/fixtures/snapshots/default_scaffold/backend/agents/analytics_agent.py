@@ -48,7 +48,7 @@ class AnalyticsAgent(BaseAgent):
         tool-calling loop (e.g., langgraph's create_react_agent) when you
         need iterative tool use.
         """
-        llm = ChatAnthropic(model="LLMModel.CLAUDE_3_5", temperature=0)
+        llm = ChatAnthropic(model="claude-3-5-sonnet-20241022", temperature=0)
         if _TOOLS:
             llm = llm.bind_tools(_TOOLS)
         messages = [

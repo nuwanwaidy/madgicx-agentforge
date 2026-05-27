@@ -25,7 +25,6 @@ from agentforge.schema.models import (
     AgentConfig,
     DatabaseConfig,
     DBBackend,
-    LLMModel,
     ProjectConfig,
     ProjectMetadata,
     TestingConfig,
@@ -59,7 +58,7 @@ def _make_config(
             AgentConfig(
                 key="sql",
                 class_name="SqlAgent",
-                llm_model=LLMModel.GPT4O_MINI,
+                llm_model="gpt-4o-mini",
                 system_prompt="You are a helpful assistant.",
                 needs_validation=False,
             )

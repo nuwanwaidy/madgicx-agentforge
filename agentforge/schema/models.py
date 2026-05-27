@@ -72,20 +72,30 @@ class DBBackend(str, Enum):
     MSSQL      = "mssql"
     BIGQUERY   = "bigquery"
 
-class LLMModel(str, Enum):
-    """
-    Supported LLM models for agents and router nodes.
 
-    These model identifiers are used directly in the LangChain
-    ChatOpenAI constructor and must match the provider's API.
-    """
-    GPT4O         = "gpt-4o"
-    GPT4O_MINI    = "gpt-4o-mini"
-    GPT4_TURBO    = "gpt-4-turbo"
-    CLAUDE_3_5    = "claude-3-5-sonnet-20241022"
-    CLAUDE_3_HAIKU = "claude-3-haiku-20240307"
-    GEMINI_PRO    = "gemini-pro"
-    OLLAMA_LLAMA3 = "ollama/llama3"
+# ── Legacy LLMModel enum coercion map ─────────────────────────────────────────
+# The LLMModel enum was removed (Decision #3) because it falsely implied
+# provider coupling and couldn't represent new models without a code change.
+# YAMLs that shipped with enum member names (e.g. "LLMModel.GPT4O_MINI") are
+# coerced to plain model-ID strings by the AgentConfig and WorkflowConfig
+# before-validators below.
+
+_LEGACY_ENUM_MAP: dict[str, str] = {
+    "LLMModel.GPT4O":          "gpt-4o",
+    "LLMModel.GPT4O_MINI":     "gpt-4o-mini",
+    "LLMModel.GPT4_TURBO":     "gpt-4-turbo",
+    "LLMModel.CLAUDE_3_5":     "claude-3-5-sonnet-20241022",
+    "LLMModel.CLAUDE_3_HAIKU": "claude-3-haiku-20240307",
+    "LLMModel.GEMINI_PRO":     "gemini-pro",
+    "LLMModel.OLLAMA_LLAMA3":  "ollama/llama3",
+}
+
+
+def _coerce_legacy_llm_model(value: Any) -> Any:
+    """Coerce legacy 'LLMModel.FOO' strings to their plain model-ID equivalents."""
+    if isinstance(value, str) and value.startswith("LLMModel."):
+        return _LEGACY_ENUM_MAP.get(value, value)
+    return value
 
 
 # ── Leaf models ───────────────────────────────────────────────────────────────
@@ -179,7 +189,16 @@ class AgentConfig(BaseModel):
     """One concrete agent scaffolded under agents/<key>_agent.py"""
     key: SlugStr = Field(..., description="Intent routing key, e.g. 'sql'")
     class_name: ClassNameStr = Field(..., description="Python class name, e.g. 'SQLAgent'")
-    llm_model: LLMModel = Field(LLMModel.GPT4O_MINI, description="LLM model identifier")
+    llm_model: str = Field("gpt-4o-mini", description="LLM model identifier")
+    llm_provider: str = Field(
+        default="openai",
+        description=(
+            "LLM provider for this agent. Defaults to 'openai'. Common values: "
+            "'openai', 'anthropic', 'google', 'ollama'. Custom providers can be "
+            "registered via the runtime's `register_provider` decorator — see "
+            "agentforge_runtime.llm.factory."
+        ),
+    )
     system_prompt: str = Field(
         "You are a helpful assistant.",
         description="System prompt injected into the ReAct agent",
@@ -193,6 +212,17 @@ class AgentConfig(BaseModel):
         default_factory=list,
         description="Additional keys beyond success/output/error in run() return dict",
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _coerce_legacy_llm_model_enum(cls, data: Any) -> Any:
+        """Coerce 'LLMModel.FOO' strings written by old YAMLs to plain model IDs."""
+        if not isinstance(data, dict):
+            return data
+        data = dict(data)
+        if "llm_model" in data:
+            data["llm_model"] = _coerce_legacy_llm_model(data["llm_model"])
+        return data
 
     @field_validator("key")
     @classmethod
@@ -216,6 +246,42 @@ class AgentConfig(BaseModel):
         if v in reserved:
             raise ValueError(f"Agent key '{v}' is reserved. Choose another key.")
         return v
+
+    @model_validator(mode="after")
+    def _warn_provider_model_mismatch(self) -> "AgentConfig":
+        """Warn if llm_model prefix doesn't match llm_provider.
+
+        Cheap heuristic: gpt-* / o1-* / o3-* models with provider != openai;
+        claude-* with provider != anthropic; gemini-* with provider != google;
+        ollama/* with provider != ollama. Warning only — projects may register
+        custom providers that override defaults.
+        """
+        expectations: dict[str, tuple[str, ...]] = {
+            "openai": ("gpt-", "o1-", "o3-"),
+            "anthropic": ("claude-",),
+            "google": ("gemini-",),
+            "ollama": ("ollama/",),
+        }
+
+        model = self.llm_model
+        provider = self.llm_provider
+
+        likely_provider = None
+        for prov, prefixes in expectations.items():
+            if any(model.startswith(p) for p in prefixes):
+                likely_provider = prov
+                break
+
+        if likely_provider is not None and likely_provider != provider:
+            warnings.warn(
+                f"Agent {self.key!r} has llm_model={model!r} which looks like a "
+                f"{likely_provider!r} model but llm_provider is set to {provider!r}. "
+                f"This is probably a config mistake.",
+                UserWarning,
+                stacklevel=2,
+            )
+
+        return self
 
 
 class DatabaseConfig(BaseModel):
@@ -241,13 +307,17 @@ class WorkflowConfig(BaseModel):
         True,
         description="Keep validation_node in graph even when no agent needs_validation",
     )
-    router_llm_model: LLMModel = Field(
-        LLMModel.GPT4O_MINI,
+    router_llm_model: str = Field(
+        "gpt-4o-mini",
         description="Fast model used in query_router_node classification",
     )
-    router_llm_provider: Literal["openai", "anthropic"] = Field(
-        "openai",
-        description="LLM provider used in query_router_node classification.",
+    router_llm_provider: str = Field(
+        default="openai",
+        description=(
+            "LLM provider used by query_router_node. Defaults to 'openai'. "
+            "Common values: 'openai', 'anthropic', 'google', 'ollama'. See "
+            "AgentConfig.llm_provider for the per-agent equivalent."
+        ),
     )
     default_intent: str = Field(
         "sql",
@@ -262,6 +332,31 @@ class WorkflowConfig(BaseModel):
         ),
     )
 
+    @model_validator(mode="before")
+    @classmethod
+    def _coerce_legacy_router_llm_model_enum(cls, data: Any) -> Any:
+        """Coerce 'LLMModel.FOO' strings written by old YAMLs to plain model IDs."""
+        if not isinstance(data, dict):
+            return data
+        data = dict(data)
+        if "router_llm_model" in data:
+            data["router_llm_model"] = _coerce_legacy_llm_model(data["router_llm_model"])
+        return data
+
+    @field_validator("router_llm_provider", mode="after")
+    @classmethod
+    def _warn_unknown_router_provider(cls, v: str) -> str:
+        known = {"openai", "anthropic", "google", "ollama"}
+        if v not in known:
+            warnings.warn(
+                f"router_llm_provider={v!r} is not in the known provider set "
+                f"({sorted(known)}). Make sure a matching provider is registered "
+                f"in the runtime's factory, or this will fail at startup.",
+                UserWarning,
+                stacklevel=2,
+            )
+        return v
+
     @model_validator(mode="after")
     def warn_provider_model_mismatch(self) -> "WorkflowConfig":
         """
@@ -270,7 +365,7 @@ class WorkflowConfig(BaseModel):
         Mixing is legal — a user might intentionally test a cross-provider
         combination — so we only warn, never raise.
         """
-        model_val = self.router_llm_model.value
+        model_val = self.router_llm_model
         provider = self.router_llm_provider
         if provider == "anthropic" and model_val.startswith("gpt-"):
             warnings.warn(

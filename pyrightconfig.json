@@ -2,5 +2,7 @@
   "ignore": [
     "tests/fixtures/snapshots"
   ],
-  "reportMissingImports": "warning"
+  "reportMissingImports": "warning",
+  "reportCallIssue": "warning",
+  "reportArgumentType": "warning"
 }

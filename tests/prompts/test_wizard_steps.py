@@ -22,7 +22,7 @@ from agentforge.prompts.wizard import (
     build_config,
 )
 from agentforge.schema.models import (
-    AgentConfig, LLMModel, ProjectConfig,
+    AgentConfig, ProjectConfig,
 )
 
 
@@ -40,7 +40,7 @@ def _make_agent(key="sql", class_name="SqlAgent"):
     return AgentConfig(
         key=key,
         class_name=class_name,
-        llm_model=LLMModel.GPT4O_MINI,
+        llm_model="gpt-4o-mini",
         system_prompt="You are a helpful assistant.",
         needs_validation=False,
     )

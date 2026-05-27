@@ -50,9 +50,16 @@
           "type": "string"
         },
         "llm_model": {
-          "$ref": "#/$defs/LLMModel",
           "default": "gpt-4o-mini",
-          "description": "LLM model identifier"
+          "description": "LLM model identifier",
+          "title": "Llm Model",
+          "type": "string"
+        },
+        "llm_provider": {
+          "default": "openai",
+          "description": "LLM provider for this agent. Defaults to 'openai'. Common values: 'openai', 'anthropic', 'google', 'ollama'. Custom providers can be registered via the runtime's `register_provider` decorator \u2014 see agentforge_runtime.llm.factory.",
+          "title": "Llm Provider",
+          "type": "string"
         },
         "system_prompt": {
           "default": "You are a helpful assistant.",
@@ -441,20 +448,6 @@
       ],
       "title": "HttpTool",
       "type": "object"
-    },
-    "LLMModel": {
-      "description": "Supported LLM models for agents and router nodes.\n\nThese model identifiers are used directly in the LangChain\nChatOpenAI constructor and must match the provider's API.",
-      "enum": [
-        "gpt-4o",
-        "gpt-4o-mini",
-        "gpt-4-turbo",
-        "claude-3-5-sonnet-20241022",
-        "claude-3-haiku-20240307",
-        "gemini-pro",
-        "ollama/llama3"
-      ],
-      "title": "LLMModel",
-      "type": "string"
     },
     "McpTool": {
       "additionalProperties": false,
@@ -926,17 +919,14 @@
           "type": "boolean"
         },
         "router_llm_model": {
-          "$ref": "#/$defs/LLMModel",
           "default": "gpt-4o-mini",
-          "description": "Fast model used in query_router_node classification"
+          "description": "Fast model used in query_router_node classification",
+          "title": "Router Llm Model",
+          "type": "string"
         },
         "router_llm_provider": {
           "default": "openai",
-          "description": "LLM provider used in query_router_node classification.",
-          "enum": [
-            "openai",
-            "anthropic"
-          ],
+          "description": "LLM provider used by query_router_node. Defaults to 'openai'. Common values: 'openai', 'anthropic', 'google', 'ollama'. See AgentConfig.llm_provider for the per-agent equivalent.",
           "title": "Router Llm Provider",
           "type": "string"
         },
