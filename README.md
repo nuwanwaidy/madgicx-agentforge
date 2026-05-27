@@ -1,34 +1,70 @@
 # AgentForge
 
-A CLI tool for scaffolding production-grade agentic Python projects.
+A CLI tool + runtime SDK for scaffolding production-grade agentic Python projects.
 
 ## Overview
 
-AgentForge extracts proven patterns from production agent systems and parameterizes them through a declarative YAML config (`project.yaml`) and an interactive terminal wizard. It helps you quickly bootstrap new agentic projects with best practices baked in.
+AgentForge ships as **two packages** that work together:
+
+- **`agentforge`** — the CLI. Generates a complete agentic project (FastAPI + LangGraph + LangChain + Pydantic + structlog) from a declarative `project.yaml` or an interactive wizard.
+- **`agentforge-runtime`** — the runtime SDK. Lives in [`agentforge-runtime/`](agentforge-runtime/) and provides the base classes, LLM provider factory, observability primitives, ASGI middleware, and security utilities that scaffolded projects import at runtime. Pip-upgradable independent of the CLI.
+
+This split lets scaffolded projects pick up bug fixes and improvements (factory updates, log helpers, security patches) via `pip install -U agentforge-runtime` — no scaffold regeneration needed.
 
 This tool was created entirely using agentic engineering tools and references the architecture patterns from [multi-agent-chat-with-data](https://github.com/IndikaMaligaspe/multi-agent-chat-with-data), a production-grade implementation of a multi-agent system with data access capabilities.
 
+## Architecture
+
+```
+┌──────────────────────────────────┐    ┌──────────────────────────────────┐
+│  agentforge (CLI)                │    │  agentforge-runtime (SDK)        │
+│                                  │    │                                  │
+│  - init / new / add / validate   │    │  - agents.BaseAgent              │
+│  - Pydantic v2 schema            │    │  - agents.AgentRegistry          │
+│  - Jinja2 templates              │    │  - llm.factory.get_chat_model    │
+│  - Provider metadata mirror      │    │  - observability.RequestContext  │
+│  - Version-compat check          │    │  - observability.JsonFormatter   │
+│                                  │    │  - observability.tracing         │
+│  Used at: scaffold time          │    │  - middleware.make_request_ctx   │
+│                                  │    │  - security.sanitizer + scanner  │
+└──────────────────────────────────┘    │  - services.mcp_client           │
+                  │                     │  - state.AgentState              │
+                  ▼ emits               │                                  │
+        scaffolded project              │  Used at: runtime (in scaffold)  │
+        - imports from runtime          └──────────────────────────────────┘
+        - pinned to compatible major          ▲
+                                              │ pip install agentforge-runtime
+                                              │
+```
+
+A scaffolded project pins `agentforge-runtime>={floor}.0,<{major+1}.0.0` in its requirements. Floor + CLI version are also stamped into `.agentforge-version` and `backend/__init__.py.__agentforge_version__` for migration tooling.
+
 ## Features
 
-- Zero boilerplate for new agentic projects
-- Type-safe, validated configuration
-- Friendly interactive experience
-- Idiomatic CLI
-- Reproducible scaffolding
-- Optional GitHub repo creation
-- Modern Python packaging
+- Two-package architecture: pip-upgradable runtime SDK + scaffolding CLI
+- Provider-agnostic LLM access — OpenAI / Anthropic / Google / Ollama via a unified factory with capability flags
+- Multi-provider conditional dependencies — `requirements.txt`, `pyproject.toml`, `settings.py`, `.env` emit only what's actually used
+- Runtime mode toggle — `linked` (import from SDK, default) or `vendored` (full module bodies inlined), with per-module overrides
+- Type-safe, validated configuration via Pydantic v2
+- Friendly interactive wizard
+- Composable execution patterns (orchestrator, react, workflow, fanout, planner)
+- Optional GitHub repo creation, multi-tenancy, BigQuery/Postgres stores, MCP tools, JWT auth, structured logging
+- Build-once / publish-anywhere — public PyPI + any internal index (Nexus, Artifactory, devpi) via the same publish script
 
 ## Installation
 
 ```bash
-# Install from PyPI
-pip install agentforge
+# Install from PyPI (CLI + runtime; runtime is a dependency of every scaffold)
+pip install agentforge agentforge-runtime
 
-# Or install from source
-git clone https://github.com/yourusername/agentforge.git
+# Or install from source (editable; both packages)
+git clone https://github.com/IndikaMaligaspe/agentforge.git
 cd agentforge
 pip install -e .
+pip install -e ./agentforge-runtime
 ```
+
+> The `agentforge-runtime` package only needs to be installed in environments that **run** scaffolded projects. If you only use `agentforge` to generate code that you then ship elsewhere, the scaffolded project's `requirements.txt` will pull `agentforge-runtime` for you at `pip install` time.
 
 ## Quick Start
 
@@ -263,7 +299,48 @@ When enabled, generates `backend/observability/logging.py` using [structlog](htt
 
 ### `workflow.router_llm_provider` (default: `"openai"`)
 
-Selects the LLM provider used by `query_router_node.py` for intent classification. Set to `"anthropic"` to switch from `langchain_openai.ChatOpenAI` to `langchain_anthropic.ChatAnthropic`; `langchain-anthropic` is added to the generated `requirements.txt` when selected. Remember to also set `workflow.router_llm_model` to a matching model (e.g., `claude-3-haiku-20240307`) — agentforge warns at validation time if the provider and model appear mismatched.
+Selects the LLM provider used by `query_router_node.py` for intent classification. Free-form string validated against a known set with a warning (not a reject) on unknowns. Supported out of the box: `"openai"`, `"anthropic"`, `"google"`, `"ollama"`.
+
+All LLM access in scaffolded projects flows through the provider factory (`backend/llm/factory.py`, which re-exports from `agentforge_runtime.llm.factory` in linked mode):
+
+```python
+from backend.llm.factory import get_chat_model
+
+llm = get_chat_model("anthropic", "claude-3-5-sonnet-20241022", temperature=0)
+```
+
+The factory does lazy imports per provider — only the packages for providers you actually use are pulled into `requirements.txt`. Each provider declares **capability flags** (`supports_tools`, `supports_structured_output`, `supports_streaming`, `supports_vision`, `supports_json_mode`), and template emission gates capability-requiring code (e.g. `validation_node.py` falls back to prompt-template JSON when the chosen provider lacks `with_structured_output`).
+
+Per-agent provider override is supported via `AgentConfig.llm_provider`:
+
+```yaml
+agents:
+  - key: analytics
+    llm_provider: anthropic       # this agent uses Claude
+    llm_model: claude-3-5-sonnet-20241022
+  - key: router
+    llm_provider: openai          # this agent uses GPT
+    llm_model: gpt-4o-mini
+```
+
+agentforge warns at validation time if a `llm_model` string looks like a different provider's model than the declared `llm_provider`.
+
+### `runtime_mode` (default: `"linked"`)
+
+Controls how scaffolded projects consume runtime modules:
+
+- **`"linked"`** (default) — `backend/agents/base_agent.py`, `backend/llm/factory.py`, `backend/observability/logging.py`, etc. are emitted as thin re-export stubs that import from `agentforge_runtime`. Projects pick up runtime fixes via `pip install -U agentforge-runtime`.
+- **`"vendored"`** — the full module bodies are inlined into the scaffold. No `agentforge-runtime` dependency at runtime. Use when you need to deeply customize a generated module or operate in air-gapped environments where the runtime isn't installable.
+
+Per-module override via `runtime_overrides`:
+
+```yaml
+runtime_mode: linked              # global default
+runtime_overrides:
+  base_agent: vendored            # this one module is inlined; rest stay linked
+```
+
+Migratable module slugs: `base_agent`, `registry`, `factory`, `mcp_client`, `state`, `prompt_secret_scanner`, `sanitizer`, `logging`, `logging_structlog`, `tracing`, `logging_middleware`. Unknown keys raise a validation error.
 
 ### `enable_provider_registry` (default: `false`)
 
@@ -818,6 +895,32 @@ AgentForge follows a modular architecture:
 - **Rendering Engine**: Converts templates to code based on configuration
 - **File Writer**: Writes rendered templates to disk
 - **Interactive Prompts**: Questionary-based wizard for configuration
+
+## Releasing + private-index publishing
+
+Releases ship via tags on this repo:
+
+- `cli-vX.Y.Z` → publishes `agentforge` to PyPI via OIDC trusted publishing.
+- `runtime-vX.Y.Z` → publishes `agentforge-runtime` to PyPI via OIDC.
+
+Workflow: [`.github/workflows/release.yml`](.github/workflows/release.yml). Every tag also uploads the built `dist/` (wheel + sdist) as a workflow artifact retained for 30 days.
+
+**Lockstep major / independent minor-patch / paired-patch** policy. CLI 1.x is always compatible with runtime 1.y. See [`agentforge-runtime/UPGRADE.md`](agentforge-runtime/UPGRADE.md) for the full pinning + upgrade policy.
+
+### Publishing to an internal index (Nexus / Artifactory / devpi)
+
+[`agentforge-runtime/scripts/publish_package.py`](agentforge-runtime/scripts/publish_package.py) is a generic twine wrapper used by both the public release workflow and any enterprise CI. Same script, any twine-compatible index.
+
+**Use case — fork into your internal git, publish to Nexus only (no PyPI):**
+
+1. Import the repo into your internal git.
+2. Disable PyPI publishing: set the GitHub Actions repository variable `PUBLISH_TO_PYPI=false` (Settings → Secrets and variables → Actions → Variables). The `release.yml` build step still runs and uploads artifacts; the PyPI step is skipped.
+3. Add an Argo / Jenkins / GitLab CI workflow inside your VPN that:
+   - Pulls the build artifact from the GitHub Actions run (or rebuilds via `python -m build` against `agentforge-runtime/`).
+   - Calls `scripts/publish_package.py --repo-url https://nexus.your-org/repository/pypi-hosted/` with `TWINE_USERNAME` / `TWINE_PASSWORD` from your secret store.
+4. Internal users `pip install agentforge agentforge-runtime --index-url https://nexus.your-org/repository/pypi-hosted/simple/`.
+
+Full Argo example + alternative recipes (alongside PyPI, internal-only, manual local-from-laptop) are in [`agentforge-runtime/UPGRADE.md`](agentforge-runtime/UPGRADE.md) under "Publishing to an internal index".
 
 ## Contributing
 
