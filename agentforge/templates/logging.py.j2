@@ -1,4 +1,38 @@
 {# logging.py.j2 - Centralized logging configuration #}
+{% if module_mode["logging"] == "linked" -%}
+"""Logging for {{ project_name }} — wired through agentforge_runtime.observability.
+
+This module is a thin shell. The JSON formatter, RequestContext, and
+log helpers live in agentforge_runtime.observability so projects can
+pip-upgrade for fixes without regenerating the scaffold.
+"""
+from agentforge_runtime.observability import (
+    JsonFormatter,
+    RequestContext,
+    configure_logging,
+    get_logger,
+    log_execution_time,
+    log_function_call,
+    log_with_props,
+)
+
+# Configure logging at import time so any module that imports get_logger
+# from this module Just Works.
+configure_logging(
+    project_name="{{ project_name }}",
+    context_fields=[{% for field in context_fields %}"{{ field }}"{% if not loop.last %}, {% endif %}{% endfor %}],
+    structured=False,
+)
+
+__all__ = [
+    "JsonFormatter",
+    "RequestContext",
+    "get_logger",
+    "log_execution_time",
+    "log_function_call",
+    "log_with_props",
+]
+{%- else -%}
 """
 Centralized logging configuration module for {{ project_name }} application.
 
@@ -310,4 +344,4 @@ def log_function_call(logger=None):
                 
         return wrapper
     
-    return decorator
+    return decorator{%- endif %}

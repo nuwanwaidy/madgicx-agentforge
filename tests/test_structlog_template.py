@@ -74,10 +74,20 @@ def test_structured_logging_off_renders_stdlib_template():
 
 
 def test_structlog_has_redact_secrets_processor():
-    """Redaction infrastructure must be present in the structlog-rendered logging.py."""
+    """Redaction infrastructure must be present in the vendored structlog body.
+
+    Pinned to runtime_overrides={"logging_structlog": "vendored"} since the
+    linked-mode stub imports redact_secrets from agentforge_runtime; this test
+    asserts on the inline implementation symbols + safelist.
+    """
     base = load(FIXTURES_DIR / "full.yaml")
     new_obs = base.observability.model_copy(update={"structured_logging": True})
-    config = base.model_copy(update={"observability": new_obs})
+    config = base.model_copy(
+        update={
+            "observability": new_obs,
+            "runtime_overrides": {"logging_structlog": "vendored"},
+        }
+    )
 
     files = _render_dict(config)
     logging_py = files["backend/observability/logging.py"]

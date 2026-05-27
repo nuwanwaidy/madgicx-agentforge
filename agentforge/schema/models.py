@@ -610,6 +610,10 @@ MIGRATABLE_RUNTIME_MODULES: Final[frozenset[str]] = frozenset({
     "state",
     "prompt_secret_scanner",
     "sanitizer",
+    "logging",
+    "logging_structlog",
+    "tracing",
+    "logging_middleware",
 })
 """The implicit pattern used for configs that predate the v2 `pattern` top-level key.
 This is the single source of truth for the literal string — all other modules must

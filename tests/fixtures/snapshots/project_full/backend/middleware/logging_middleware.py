@@ -12,8 +12,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 import time
 import traceback
-from observability.logging import get_logger, RequestContext
-from security.sanitizer import pseudonymize_ip, sanitize_for_log
+from agentforge_runtime.observability import RequestContext, get_logger
+from agentforge_runtime.security.sanitizer import pseudonymize_ip, sanitize_for_log
 
 # Initialize logger
 logger = get_logger(__name__)
