@@ -21,6 +21,7 @@ like a single agent.
 """
 from __future__ import annotations
 
+import dataclasses
 import importlib.resources
 from pathlib import Path
 from typing import Callable, Union
@@ -39,6 +40,7 @@ from rich.console import Console
 from ..schema.models import ProjectConfig, AgentConfig, LEGACY_DEFAULT_PATTERN, is_valid_pattern
 from . import resolve_pattern
 from .filters import snake_case, pascal_case, upper_snake
+from ..cli.providers_meta import capabilities_for
 
 console = Console()
 
@@ -61,7 +63,7 @@ TemplateMapEntry = Union[
 
 
 def _derive_provider_from_model(model: str) -> str:
-    """Transitional helper — Branch A1 only. Replaced by llm_provider schema field in A2.
+    """Transitional helper from Branch A1. Will be replaced by `agent.llm_provider` in A3.
 
     Maps a model identifier to its LLM provider name using a conservative
     prefix check.  Only ``claude-`` prefix routes to Anthropic; everything
@@ -343,7 +345,12 @@ class TemplateRenderer:
 
         # Dynamic (per-agent) templates
         for agent in config.agents:
-            agent_dict = {**agent.model_dump(), "derived_provider": _derive_provider_from_model(agent.llm_model)}
+            derived = _derive_provider_from_model(agent.llm_model)
+            agent_dict = {
+                **agent.model_dump(),
+                "derived_provider": derived,
+                "capabilities": dataclasses.asdict(capabilities_for(derived)),
+            }
             agent_ctx = {**ctx, "agent": agent_dict}
             content = self._render(env, "agent.py.j2", agent_ctx)
             results.append((Path(f"backend/agents/{agent.key}_agent.py"), content))
@@ -378,7 +385,12 @@ class TemplateRenderer:
         """
         env = self._get_env(config)
         ctx = self._build_context(config)
-        agent_dict = {**agent.model_dump(), "derived_provider": _derive_provider_from_model(agent.llm_model)}
+        derived = _derive_provider_from_model(agent.llm_model)
+        agent_dict = {
+            **agent.model_dump(),
+            "derived_provider": derived,
+            "capabilities": dataclasses.asdict(capabilities_for(derived)),
+        }
         agent_ctx = {**ctx, "agent": agent_dict}
 
         results = []
@@ -482,7 +494,7 @@ class TemplateRenderer:
         data["default_intent"]              = config.workflow.default_intent
         data["enable_feedback_loop"]        = config.workflow.enable_feedback_loop
         data["enable_validation_node"]      = config.workflow.enable_validation_node
-        data["router_llm_model"]            = config.workflow.router_llm_model.value
+        data["router_llm_model"]            = config.workflow.router_llm_model
         data["router_llm_provider"]         = config.workflow.router_llm_provider
         data["max_feedback_attempts"]       = config.workflow.max_feedback_attempts
         data["workflow_enable_checkpointing"] = config.workflow.enable_checkpointing
@@ -635,6 +647,14 @@ class TemplateRenderer:
         data["used_providers"] = {
             _derive_provider_from_model(a.llm_model) for a in config.agents
         } | {config.workflow.router_llm_provider}
+        # Project-level capability flags driven by the router's provider — used by
+        # templates that aren't agent-scoped (e.g. validation_node).
+        # capabilities_for returns a Capabilities dataclass; convert to dict so
+        # Jinja2 templates can access flags via dot notation (e.g.
+        # router_capabilities.supports_structured_output).
+        data["router_capabilities"] = dataclasses.asdict(
+            capabilities_for(config.workflow.router_llm_provider)
+        )
         return data
 
 
@@ -665,6 +685,12 @@ STATIC_TEMPLATE_MAP: list[TemplateMapEntry] = [
      lambda c: _has_mcp(c) or _has_any_tool(c) or c.multi_tenancy.enabled or _has_stores(c)),
     ("__init__.py.j2",                "backend/tests/__init__.py",
      lambda c: c.observability.structured_logging),
+    # ── LLM provider factory (TODO-A2.3..A2.5) ────────────────────────────────
+    # Unconditional — every scaffolded project gets the provider-agnostic factory.
+    # backend/llm/__init__.py makes the directory a Python package.
+    # backend/llm/factory.py is a static (no Jinja substitutions) Python module.
+    ("__init__.py.j2",                "backend/llm/__init__.py"),
+    ("llm_factory.py.j2",             "backend/llm/factory.py"),
     # ── Static (per-project) templates ────────────────────────────────────────
     ("base_agent.py.j2",            "backend/agents/base_agent.py"),
     ("registry.py.j2",              "backend/agents/registry.py"),

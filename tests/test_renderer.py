@@ -6,7 +6,7 @@ import pytest
 
 from agentforge.schema.loader import load
 from agentforge.engine.renderer import TemplateRenderer
-from agentforge.schema.models import AgentConfig, ToolConfig, LLMModel
+from agentforge.schema.models import AgentConfig, ToolConfig
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
@@ -43,7 +43,7 @@ def test_render_agent():
     new_agent = AgentConfig(
         key="analytics",
         class_name="AnalyticsAgent",
-        llm_model=LLMModel.GPT4O_MINI,
+        llm_model="gpt-4o-mini",
         system_prompt="You are an analytics assistant.",
         tools=[
             ToolConfig(

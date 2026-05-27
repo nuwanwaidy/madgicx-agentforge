@@ -17,7 +17,6 @@ from agentforge.engine.renderer import TemplateRenderer
 from agentforge.schema.loader import load
 from agentforge.schema.models import (
     AgentConfig,
-    LLMModel,
     ProjectConfig,
     ProjectMetadata,
     ToolConfig,
@@ -59,7 +58,7 @@ def _make_config_no_mcp() -> ProjectConfig:
             AgentConfig(
                 key="sql",
                 class_name="SqlAgent",
-                llm_model=LLMModel.GPT4O_MINI,
+                llm_model="gpt-4o-mini",
                 system_prompt="You are a helpful assistant.",
                 needs_validation=False,
             )
@@ -82,7 +81,7 @@ def _make_config_with_mcp() -> ProjectConfig:
             AgentConfig(
                 key="sql",
                 class_name="SqlAgent",
-                llm_model=LLMModel.GPT4O_MINI,
+                llm_model="gpt-4o-mini",
                 system_prompt="You are a helpful assistant.",
                 needs_validation=False,
                 tools=[
@@ -120,7 +119,7 @@ def test_mcp_file_absent_when_tool_mcp_resource_is_none():
             AgentConfig(
                 key="sql",
                 class_name="SqlAgent",
-                llm_model=LLMModel.GPT4O_MINI,
+                llm_model="gpt-4o-mini",
                 system_prompt="You are a helpful assistant.",
                 needs_validation=False,
                 tools=[

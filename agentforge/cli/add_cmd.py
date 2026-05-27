@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Optional
 from rich.console import Console
 from ..schema.loader import load, dump
-from ..schema.models import AgentConfig, LLMModel
+from ..schema.models import AgentConfig
 from ..prompts.questions import ask_agent_config
 from ..engine.renderer import TemplateRenderer
 from ..writer.scaffold import ScaffoldWriter
@@ -85,7 +85,7 @@ def add_agent(
             agent_cfg = AgentConfig(
                 key=key,
                 class_name=raw["class_name"],
-                llm_model=LLMModel.GPT4O_MINI,
+                llm_model="gpt-4o-mini",
                 tools=tool_entries,
             )
             project_config.agents.append(agent_cfg)

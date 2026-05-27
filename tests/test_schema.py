@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from agentforge.schema.models import (
     ProjectConfig, ProjectMetadata, AgentConfig,
-    ToolConfig, LLMModel, DBBackend, WorkflowConfig, ObservabilityConfig,
+    ToolConfig, DBBackend, WorkflowConfig, ObservabilityConfig,
 )
 
 
@@ -26,7 +26,7 @@ def _minimal_config(**overrides):
             AgentConfig(
                 key="sql",
                 class_name="SQLAgent",
-                llm_model=LLMModel.GPT4O_MINI,
+                llm_model="gpt-4o-mini",
                 system_prompt="You are a SQL assistant.",
             )
         ],
@@ -53,7 +53,7 @@ def test_invalid_agent_key():
         AgentConfig(
             key="base",  # reserved key
             class_name="BaseAgent",
-            llm_model=LLMModel.GPT4O_MINI,
+            llm_model="gpt-4o-mini",
         )
 
     assert "Agent key 'base' is reserved" in str(exc_info.value)
@@ -73,7 +73,7 @@ def test_default_intent_validation():
                 AgentConfig(
                     key="sql",
                     class_name="SQLAgent",
-                    llm_model=LLMModel.GPT4O_MINI,
+                    llm_model="gpt-4o-mini",
                 )
             ],
             workflow={"default_intent": "nonexistent"}  # not a registered agent key
@@ -96,7 +96,7 @@ def test_validation_node_consistency():
                 AgentConfig(
                     key="sql",
                     class_name="SQLAgent",
-                    llm_model=LLMModel.GPT4O_MINI,
+                    llm_model="gpt-4o-mini",
                     needs_validation=True,
                 )
             ],
@@ -129,10 +129,11 @@ def test_enable_provider_registry_defaults_false():
     assert config.enable_provider_registry is False
 
 
-def test_router_llm_provider_invalid_value():
-    """An unsupported router_llm_provider value must raise ValidationError."""
-    with pytest.raises(ValidationError):
-        WorkflowConfig(router_llm_provider="gemini")  # type: ignore[arg-type]
+def test_router_llm_provider_unknown_value_warns():
+    """An unknown router_llm_provider value must emit UserWarning, not raise."""
+    with pytest.warns(UserWarning, match="not in the known provider set"):
+        wf = WorkflowConfig(router_llm_provider="gemini")
+    assert wf.router_llm_provider == "gemini"
 
 
 def test_provider_model_mismatch_warns_but_validates():
@@ -143,12 +144,12 @@ def test_provider_model_mismatch_warns_but_validates():
     with pytest.warns(UserWarning, match="likely a misconfiguration"):
         wf = WorkflowConfig(
             router_llm_provider="anthropic",
-            router_llm_model=LLMModel.GPT4O_MINI,  # gpt- model with anthropic provider
+            router_llm_model="gpt-4o-mini",  # gpt- model with anthropic provider
             default_intent="sql",
         )
     # Validation succeeded — object is usable.
     assert wf.router_llm_provider == "anthropic"
-    assert wf.router_llm_model == LLMModel.GPT4O_MINI
+    assert wf.router_llm_model == "gpt-4o-mini"
 
 
 def test_project_yaml_omitting_new_flags_validates_with_defaults():

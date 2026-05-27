@@ -14,24 +14,19 @@ Config values injected at scaffold time:
     max_steps   = {{ react_max_steps }}
     tool_choice = {{ react_tool_choice }}
     temperature = {{ react_temperature }}
-    provider    = {{ router_llm_provider }}
 """
 from __future__ import annotations
 
 from typing import Any, Annotated
 import operator
 
-{% if "anthropic" in used_providers %}
-from langchain_anthropic import ChatAnthropic
-{% else %}
-from langchain_openai import ChatOpenAI
-{% endif %}
 from langchain_core.messages import AIMessage, BaseMessage, SystemMessage
 from langchain_core.runnables import Runnable
 from langgraph.graph import StateGraph, END, START
 from langgraph.prebuilt import ToolNode
 from typing_extensions import TypedDict
 
+from backend.llm.factory import get_chat_model
 from observability.logging import get_logger
 
 logger = get_logger(__name__)
@@ -48,6 +43,7 @@ class ReactAgentState(TypedDict):
 
 
 def build_graph(
+    provider: str,
     tools: list[Any],
     system_prompt: str,
     model: str,
@@ -59,6 +55,9 @@ def build_graph(
     """Assemble and compile a ReAct StateGraph.
 
     Args:
+        provider: LLM provider identifier (e.g. ``"openai"``, ``"anthropic"``).
+            Passed to the factory so the correct LangChain class is used at
+            runtime — supports mixed-provider projects without re-scaffolding.
         tools: LangChain-compatible tool callables to bind to the LLM.
         system_prompt: System message prepended to every agent invocation.
         model: LLM model identifier (e.g. ``"gpt-4o-mini"``).
@@ -72,11 +71,7 @@ def build_graph(
     Returns:
         A compiled LangGraph ``Runnable`` ready for ``.invoke`` / ``.astream``.
     """
-    {% if "anthropic" in used_providers %}
-    llm = ChatAnthropic(model=model, temperature=temperature)
-    {% else %}
-    llm = ChatOpenAI(model=model, temperature=temperature)
-    {% endif %}
+    llm = get_chat_model(provider, model, temperature=temperature)
     if tools:
         llm = llm.bind_tools(tools, tool_choice=tool_choice)
 

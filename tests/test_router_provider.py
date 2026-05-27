@@ -12,7 +12,7 @@ import pytest
 import yaml
 from jinja2 import Environment, BaseLoader, StrictUndefined
 
-from agentforge.schema.models import LLMModel, ProjectConfig
+from agentforge.schema.models import ProjectConfig
 from agentforge.engine.renderer import TemplateRenderer
 
 
@@ -65,8 +65,8 @@ def _make_pure_openai_config() -> ProjectConfig:
     """
     base = _load_config()
     openai_only_agents = [
-        a.model_copy(update={"llm_model": LLMModel.GPT4O_MINI})
-        if a.llm_model.value.startswith("claude-")
+        a.model_copy(update={"llm_model": "gpt-4o-mini"})
+        if a.llm_model.startswith("claude-")
         else a
         for a in base.agents
     ]
@@ -176,7 +176,7 @@ class TestRouterAnthropicProvider:
             config = _load_config(
                 extra_workflow={
                     "router_llm_provider": "anthropic",
-                    "router_llm_model": LLMModel.CLAUDE_3_HAIKU.value,
+                    "router_llm_model": "claude-3-haiku-20240307",
                 }
             )
 
@@ -196,7 +196,7 @@ class TestRouterAnthropicProvider:
             config = _load_config(
                 extra_workflow={
                     "router_llm_provider": "anthropic",
-                    "router_llm_model": LLMModel.CLAUDE_3_HAIKU.value,
+                    "router_llm_model": "claude-3-haiku-20240307",
                 }
             )
 
@@ -212,7 +212,7 @@ class TestRouterAnthropicProvider:
             config = _load_config(
                 extra_workflow={
                     "router_llm_provider": "anthropic",
-                    "router_llm_model": LLMModel.CLAUDE_3_HAIKU.value,
+                    "router_llm_model": "claude-3-haiku-20240307",
                 }
             )
 
@@ -229,7 +229,7 @@ class TestRouterAnthropicProvider:
             config = _load_config(
                 extra_workflow={
                     "router_llm_provider": "anthropic",
-                    "router_llm_model": LLMModel.CLAUDE_3_HAIKU.value,
+                    "router_llm_model": "claude-3-haiku-20240307",
                 }
             )
 
@@ -237,5 +237,5 @@ class TestRouterAnthropicProvider:
         ctx = renderer._build_context(config)
         rendered = _render_router(renderer, ctx)
 
-        expected = f'ChatAnthropic(model_name="{LLMModel.CLAUDE_3_HAIKU.value}", temperature=0)'
+        expected = f'ChatAnthropic(model_name="{"claude-3-haiku-20240307"}", temperature=0)'
         assert expected in rendered

@@ -48,7 +48,7 @@ class SQLAgent(BaseAgent):
         tool-calling loop (e.g., langgraph's create_react_agent) when you
         need iterative tool use.
         """
-        llm = ChatOpenAI(model="LLMModel.GPT4O", temperature=0)
+        llm = ChatOpenAI(model="gpt-4o", temperature=0)
         if _TOOLS:
             llm = llm.bind_tools(_TOOLS)
         messages = [

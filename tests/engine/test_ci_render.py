@@ -15,7 +15,6 @@ import pytest
 from agentforge.schema.models import (
     AgentConfig,
     CiConfig,
-    LLMModel,
     ProjectConfig,
     ProjectMetadata,
     WorkflowConfig,
@@ -39,7 +38,7 @@ def _make_config(provider: str = "none", installer: str = "uv", ci_python: str =
             AgentConfig(
                 key="sql",
                 class_name="SqlAgent",
-                llm_model=LLMModel.GPT4O_MINI,
+                llm_model="gpt-4o-mini",
                 system_prompt="You are a helpful assistant.",
                 needs_validation=False,
             )

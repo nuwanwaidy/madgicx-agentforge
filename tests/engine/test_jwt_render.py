@@ -20,7 +20,7 @@ import pytest
 
 from agentforge.engine.renderer import TemplateRenderer
 from agentforge.schema.models import (
-    AgentConfig, DatabaseConfig, LLMModel, ProjectConfig,
+    AgentConfig, DatabaseConfig, ProjectConfig,
     ProjectMetadata, SecurityConfig, WorkflowConfig,
 )
 
@@ -47,7 +47,7 @@ def _make_config(
             AgentConfig(
                 key="sql",
                 class_name="SqlAgent",
-                llm_model=LLMModel.GPT4O_MINI,
+                llm_model="gpt-4o-mini",
                 system_prompt="You are a helpful assistant.",
                 needs_validation=False,
             )

@@ -2,7 +2,7 @@
 Individual question builders for the interactive wizard.
 """
 import questionary
-from ..schema.models import AgentConfig, ToolConfig, LLMModel, DBBackend
+from ..schema.models import AgentConfig, ToolConfig, DBBackend
 
 def ask_agent_config(existing_keys: set[str] | None = None) -> AgentConfig:
     """Interactive prompt for creating a new agent configuration."""
@@ -18,8 +18,8 @@ def ask_agent_config(existing_keys: set[str] | None = None) -> AgentConfig:
 
     llm_model = questionary.select(
         "LLM model:",
-        choices=[m.value for m in LLMModel],
-        default=LLMModel.GPT4O_MINI.value,
+        choices=["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "claude-3-5-sonnet-20241022", "claude-3-haiku-20240307", "gemini-pro", "ollama/llama3"],
+        default="gpt-4o-mini",
     ).ask()
 
     system_prompt = questionary.text(

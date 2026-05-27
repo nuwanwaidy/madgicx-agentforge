@@ -30,7 +30,6 @@ from agentforge.engine.renderer import TemplateRenderer
 from agentforge.schema.models import (
     AgentConfig,
     DatabaseConfig,
-    LLMModel,
     ProjectConfig,
     ProjectMetadata,
     ReactConfig,
