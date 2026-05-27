@@ -41,6 +41,6 @@
     "backend/services/http_tool.py": "8d7f182eb4fb88f2811066a3625743b43cf6ae2b4705691dd01ee9f147c82c31",
     "backend/services/mcp_client.py": "53259c0f0f2ae6fefc08145570e0e84a801cebb70969907d972845abe3581627",
     "backend/services/tool_registry.py": "c2df203e78790110322faf1a7b3d88d597c3cad3d54166cf147aaa76234a2513",
-    "requirements.txt": "f55070c1786e324b40460c0d62e6a7952ab221715193c75f26cabfac336695fe"
+    "requirements.txt": "83690cceba31d626e52874ac5ee326c892bb6e032f41df17540d3adb161e33e0"
   }
 }

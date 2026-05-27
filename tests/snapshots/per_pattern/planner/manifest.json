@@ -60,6 +60,6 @@
     "backend/tests/benchmarks/test_graph_agent.py": "e96d19db0f9e184318e9d7a450c94e8ddc2d450ed5a8cf7cee0c1ba8848b468d",
     "backend/tests/benchmarks/trigger_command.py": "5bce727768a9908f4613b4b2fa24e078f11a63f427e9a5384df06adcd9152b4b",
     "backend/tests/benchmarks/utils.py": "d7e1b8e7159201df7f9921f1d0bca1e963d127386226fc20e0eefb58ecfbb86e",
-    "requirements.txt": "85d1856cc4829ec7bcfc784b1d43e934e612c0701ad61fabac3b257ad055ec1b"
+    "requirements.txt": "22f7e94d0242225dadacc8717a10a4df48bbfd6c9956d0da74473f0f94c25dc6"
   }
 }
