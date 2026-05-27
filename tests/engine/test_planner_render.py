@@ -103,7 +103,7 @@ def _render_map(config: ProjectConfig) -> dict[str, str]:
     return {str(path): content for path, content in renderer.render_all(config)}
 
 
-def _make_fake_observability_mod() -> types.ModuleType:
+def _make_fake_observability_mod() -> tuple[types.ModuleType, types.ModuleType]:
     """Create a lightweight stub for the observability.logging module.
 
     The scaffolded nodes import ``from observability.logging import get_logger``.
@@ -111,14 +111,14 @@ def _make_fake_observability_mod() -> types.ModuleType:
     stub so the rendered modules can be imported for integration testing without
     needing the full project runtime environment.
     """
-    obs_pkg = types.ModuleType("observability")
-    obs_log = types.ModuleType("observability.logging")
+    obs_pkg = types.ModuleType("backend.observability")
+    obs_log = types.ModuleType("backend.observability.logging")
 
     def get_logger(name: str) -> logging.Logger:  # noqa: WPS430
         return logging.getLogger(name)
 
-    obs_log.get_logger = get_logger
-    obs_pkg.logging = obs_log
+    obs_log.get_logger = get_logger  # type: ignore[attr-defined]
+    obs_pkg.logging = obs_log  # type: ignore[attr-defined]
     return obs_pkg, obs_log
 
 
@@ -143,8 +143,8 @@ def _render_precheck_module(tool_names: list[str] | None = None) -> Any:
         tmp_path = f.name
 
     spec = importlib.util.spec_from_file_location("_precheck_test", tmp_path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    mod = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
     return mod
 
 
@@ -177,8 +177,8 @@ def _load_precheck_node_with_stubs(
         helper_path = f.name
 
     helper_spec = importlib.util.spec_from_file_location(helper_mod_name, helper_path)
-    helper_mod = importlib.util.module_from_spec(helper_spec)
-    helper_spec.loader.exec_module(helper_mod)
+    helper_mod = importlib.util.module_from_spec(helper_spec)  # type: ignore[arg-type]
+    helper_spec.loader.exec_module(helper_mod)  # type: ignore[union-attr]
 
     # Patch the node source: replace relative import with helper_mod reference.
     patched = node_src.replace(
@@ -200,26 +200,26 @@ def _load_precheck_node_with_stubs(
         node_path = f.name
 
     # Register stubs and helpers in sys.modules before importing node.
-    old_obs = sys.modules.get("observability")
-    old_obs_log = sys.modules.get("observability.logging")
+    old_obs = sys.modules.get("backend.observability")
+    old_obs_log = sys.modules.get("backend.observability.logging")
     sys.modules[helper_mod_name] = helper_mod
-    sys.modules["observability"] = obs_pkg
-    sys.modules["observability.logging"] = obs_log
+    sys.modules["backend.observability"] = obs_pkg
+    sys.modules["backend.observability.logging"] = obs_log
 
     try:
         node_spec = importlib.util.spec_from_file_location(mod_name, node_path)
-        node_mod = importlib.util.module_from_spec(node_spec)
-        node_spec.loader.exec_module(node_mod)
+        node_mod = importlib.util.module_from_spec(node_spec)  # type: ignore[arg-type]
+        node_spec.loader.exec_module(node_mod)  # type: ignore[union-attr]
     finally:
         # Restore sys.modules to pre-test state.
         if old_obs is None:
-            sys.modules.pop("observability", None)
+            sys.modules.pop("backend.observability", None)
         else:
-            sys.modules["observability"] = old_obs
+            sys.modules["backend.observability"] = old_obs
         if old_obs_log is None:
-            sys.modules.pop("observability.logging", None)
+            sys.modules.pop("backend.observability.logging", None)
         else:
-            sys.modules["observability.logging"] = old_obs_log
+            sys.modules["backend.observability.logging"] = old_obs_log
 
     return node_mod
 
@@ -892,15 +892,15 @@ def test_planner_precheck_node_real_import(tmp_path: Path) -> None:
 
     saved = {}
     for mod_name in [
-        "observability",
-        "observability.logging",
+        "backend.observability",
+        "backend.observability.logging",
         "langchain_core",
         "langchain_core.runnables",
     ]:
         saved[mod_name] = sys.modules.get(mod_name)
 
-    sys.modules["observability"] = obs_pkg
-    sys.modules["observability.logging"] = obs_log
+    sys.modules["backend.observability"] = obs_pkg
+    sys.modules["backend.observability.logging"] = obs_log
     sys.modules["langchain_core"] = lc_core
     sys.modules["langchain_core.runnables"] = lc_runnables
 

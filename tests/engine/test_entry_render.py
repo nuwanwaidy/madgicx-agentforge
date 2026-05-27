@@ -258,8 +258,8 @@ def test_direct_main_py_imports_direct_entry_request() -> None:
     """direct main.py must import DirectEntryRequest and not declare QueryRequest."""
     rendered = _render_map(_make_config("direct"))
     main_py = rendered.get("backend/main.py", "")
-    assert re.search(r"from\s+graph\.direct_entry\s+import\s+DirectEntryRequest", main_py), (
-        "direct main.py must import DirectEntryRequest from graph.direct_entry"
+    assert re.search(r"from\s+backend\.graph\.direct_entry\s+import\s+DirectEntryRequest", main_py), (
+        "direct main.py must import DirectEntryRequest from backend.graph.direct_entry"
     )
     # QueryRequest must NOT be declared for direct entry (DirectEntryRequest is used instead)
     assert not re.search(r"class\s+QueryRequest\s*\(BaseModel\)", main_py), (
@@ -424,8 +424,8 @@ def _make_observability_stubs() -> dict[str, types.ModuleType]:
     def _noop_execution_time(logger: Any, label: str) -> Iterator[None]:  # noqa: WPS430
         yield
 
-    obs_pkg = types.ModuleType("observability")
-    obs_log = types.ModuleType("observability.logging")
+    obs_pkg = types.ModuleType("backend.observability")
+    obs_log = types.ModuleType("backend.observability.logging")
     obs_log.get_logger = lambda name: logging.getLogger(name)  # type: ignore[attr-defined]
 
     class _RequestContext:
@@ -438,7 +438,7 @@ def _make_observability_stubs() -> dict[str, types.ModuleType]:
     obs_log.log_execution_time = _noop_execution_time  # type: ignore[attr-defined]
     obs_pkg.logging = obs_log  # type: ignore[attr-defined]
 
-    obs_tracing = types.ModuleType("observability.tracing")
+    obs_tracing = types.ModuleType("backend.observability.tracing")
     obs_tracing.trace_agent_run = lambda query: {"final_answer": "traced answer"}  # type: ignore[attr-defined]
 
     class _FakeLangfuse:
@@ -449,9 +449,9 @@ def _make_observability_stubs() -> dict[str, types.ModuleType]:
     obs_pkg.tracing = obs_tracing  # type: ignore[attr-defined]
 
     return {
-        "observability": obs_pkg,
-        "observability.logging": obs_log,
-        "observability.tracing": obs_tracing,
+        "backend.observability": obs_pkg,
+        "backend.observability.logging": obs_log,
+        "backend.observability.tracing": obs_tracing,
     }
 
 
@@ -463,27 +463,27 @@ def _make_middleware_stub() -> dict[str, types.ModuleType]:
         async def dispatch(self, request: Any, call_next: Any) -> Any:  # noqa: WPS430
             return await call_next(request)
 
-    mw_pkg = types.ModuleType("middleware")
-    mw_log = types.ModuleType("middleware.logging_middleware")
+    mw_pkg = types.ModuleType("backend.middleware")
+    mw_log = types.ModuleType("backend.middleware.logging_middleware")
     mw_log.LoggingMiddleware = _NoopLoggingMiddleware  # type: ignore[attr-defined]
     mw_pkg.logging_middleware = mw_log  # type: ignore[attr-defined]
 
     return {
-        "middleware": mw_pkg,
-        "middleware.logging_middleware": mw_log,
+        "backend.middleware": mw_pkg,
+        "backend.middleware.logging_middleware": mw_log,
     }
 
 
 def _make_security_stub() -> dict[str, types.ModuleType]:
     """Return stubs for security sub-package (sanitizer; auth is only imported for api_key)."""
-    sec_pkg = types.ModuleType("security")
-    sec_san = types.ModuleType("security.sanitizer")
+    sec_pkg = types.ModuleType("backend.security")
+    sec_san = types.ModuleType("backend.security.sanitizer")
     sec_san.sanitize_for_log = lambda s: s  # type: ignore[attr-defined]
     sec_pkg.sanitizer = sec_san  # type: ignore[attr-defined]
 
     return {
-        "security": sec_pkg,
-        "security.sanitizer": sec_san,
+        "backend.security": sec_pkg,
+        "backend.security.sanitizer": sec_san,
     }
 
 
@@ -505,32 +505,32 @@ def _make_graph_stubs(
     mock_workflow = MagicMock()
     mock_workflow.invoke.return_value = {"final_answer": final_answer}
 
-    graph_pkg = types.ModuleType("graph")
-    graph_wf = types.ModuleType("graph.workflow")
+    graph_pkg = types.ModuleType("backend.graph")
+    graph_wf = types.ModuleType("backend.graph.workflow")
     graph_wf.get_workflow = lambda: mock_workflow  # type: ignore[attr-defined]
     graph_pkg.workflow = graph_wf  # type: ignore[attr-defined]
 
     result: dict[str, types.ModuleType] = {
-        "graph": graph_pkg,
-        "graph.workflow": graph_wf,
+        "backend.graph": graph_pkg,
+        "backend.graph.workflow": graph_wf,
     }
 
     if direct_entry_path is not None:
         # Load the rendered direct_entry.py so DirectEntryRequest is a real
         # Pydantic model (pydantic is available in the test environment).
-        spec = importlib.util.spec_from_file_location("graph.direct_entry", direct_entry_path)
+        spec = importlib.util.spec_from_file_location("backend.graph.direct_entry", direct_entry_path)
         de_mod = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
         spec.loader.exec_module(de_mod)  # type: ignore[union-attr]
         graph_pkg.direct_entry = de_mod  # type: ignore[attr-defined]
-        result["graph.direct_entry"] = de_mod
+        result["backend.graph.direct_entry"] = de_mod
 
     return result
 
 
 def _make_agents_stub() -> dict[str, types.ModuleType]:
     """Return stubs for the agents package (AgentRegistry, lifespan warm-up)."""
-    agents_pkg = types.ModuleType("agents")
-    agents_reg = types.ModuleType("agents.registry")
+    agents_pkg = types.ModuleType("backend.agents")
+    agents_reg = types.ModuleType("backend.agents.registry")
 
     class _AgentRegistry:
         @staticmethod
@@ -541,8 +541,8 @@ def _make_agents_stub() -> dict[str, types.ModuleType]:
     agents_pkg.registry = agents_reg  # type: ignore[attr-defined]
 
     return {
-        "agents": agents_pkg,
-        "agents.registry": agents_reg,
+        "backend.agents": agents_pkg,
+        "backend.agents.registry": agents_reg,
     }
 
 
@@ -596,13 +596,15 @@ def _scaffold_client_context(
     saved: dict[str, Any] = {name: sys.modules.get(name) for name in stubs}
 
     sys.path.insert(0, str(tmp_path))
-    for name, mod in stubs.items():
-        sys.modules[name] = mod
 
-    # Purge any prior backend.* import so the fresh render is always used.
+    # Purge any prior backend.* imports BEFORE registering stubs so we don't
+    # accidentally remove the stubs we're about to install.
     for key in list(sys.modules.keys()):
         if key == "backend" or key.startswith("backend."):
             del sys.modules[key]
+
+    for name, mod in stubs.items():
+        sys.modules[name] = mod
 
     try:
         main_mod = importlib.import_module("backend.main")
@@ -644,14 +646,14 @@ def test_testclient_passthrough_returns_200(tmp_path: Path) -> None:
     async def _fake_passthrough_node(state: dict) -> dict:  # noqa: WPS430
         return {**state, "inputs": {"extracted": True}}
 
-    graph_nodes_pkg = types.ModuleType("graph.nodes")
-    graph_nodes_pt = types.ModuleType("graph.nodes.passthrough_node")
+    graph_nodes_pkg = types.ModuleType("backend.graph.nodes")
+    graph_nodes_pt = types.ModuleType("backend.graph.nodes.passthrough_node")
     graph_nodes_pt.passthrough_node = _fake_passthrough_node  # type: ignore[attr-defined]
     graph_nodes_pkg.passthrough_node = graph_nodes_pt  # type: ignore[attr-defined]
 
     extra = {
-        "graph.nodes": graph_nodes_pkg,
-        "graph.nodes.passthrough_node": graph_nodes_pt,
+        "backend.graph.nodes": graph_nodes_pkg,
+        "backend.graph.nodes.passthrough_node": graph_nodes_pt,
     }
 
     with _scaffold_client_context(tmp_path, "passthrough", extra_stubs=extra) as client:

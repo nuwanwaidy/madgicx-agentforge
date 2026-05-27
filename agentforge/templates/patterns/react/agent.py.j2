@@ -19,11 +19,11 @@ from langgraph.graph import StateGraph, END, START
 from langgraph.prebuilt import ToolNode
 from typing_extensions import TypedDict
 
-from agents.base_agent import BaseAgent
-from agents.registry import AgentRegistry
-from observability.logging import get_logger
+from backend.agents.base_agent import BaseAgent
+from backend.agents.registry import AgentRegistry
+from backend.observability.logging import get_logger
 {% if enable_tracing %}
-from observability.tracing import observe
+from backend.observability.tracing import observe
 {% endif %}
 
 logger = get_logger(__name__)

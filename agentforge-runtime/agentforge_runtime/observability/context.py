@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import contextvars
 import uuid
-from typing import Any, Iterable
+from typing import Any, Iterable, Optional
 
 
 _FIELDS: dict[str, contextvars.ContextVar[Any]] = {}
@@ -70,8 +70,16 @@ class RequestContext:
         return value
 
     @classmethod
-    def set_request_id(cls, value: str) -> None:
+    def set_request_id(cls, value: Optional[str] = None) -> str:
+        """Set the current request_id, generating a UUID4 when value is None.
+
+        Returns the value that was set so middleware can include it in
+        response headers.
+        """
+        if value is None:
+            value = str(uuid.uuid4())
         cls.set("request_id", value)
+        return value
 
     @classmethod
     def get_all_context(cls) -> dict[str, Any]:

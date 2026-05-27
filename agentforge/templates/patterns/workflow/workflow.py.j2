@@ -46,7 +46,7 @@ from typing_extensions import TypedDict
 {% for step in workflow_steps %}
 from .nodes.{{ step.key }}_node import {{ step.key }}_node
 {% endfor %}
-from observability.logging import get_logger
+from backend.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

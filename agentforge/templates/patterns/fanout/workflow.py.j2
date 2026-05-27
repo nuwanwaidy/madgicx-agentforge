@@ -30,9 +30,9 @@ from typing_extensions import TypedDict
 
 from .nodes.orchestrator_node import orchestrator_node
 from .nodes.reducer_node import reducer_node
-import agents  # ensure all @AgentRegistry.register decorators execute
+import backend.agents  # ensure all @AgentRegistry.register decorators execute
 
-from observability.logging import get_logger
+from backend.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

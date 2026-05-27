@@ -4,12 +4,12 @@ from pydantic import BaseModel, Field
 import time
 from typing import Union, Dict, Any, Optional
 from contextlib import asynccontextmanager
-from observability.tracing import trace_agent_run, langfuse
-from observability.logging import get_logger, RequestContext, log_with_props, log_execution_time
-from middleware.logging_middleware import LoggingMiddleware
+from backend.observability.tracing import trace_agent_run, langfuse
+from backend.observability.logging import get_logger, RequestContext, log_with_props, log_execution_time
+from backend.middleware.logging_middleware import LoggingMiddleware
 from fastapi import Header
-from security.jwt import verify_token
-from security.dtos import AuthError
+from backend.security.jwt import verify_token
+from backend.security.dtos import AuthError
 
 async def auth_dep(authorization: str = Header(..., alias="Authorization")) -> dict:
     if not authorization.lower().startswith("bearer "):
@@ -18,7 +18,7 @@ async def auth_dep(authorization: str = Header(..., alias="Authorization")) -> d
         return verify_token(authorization.split(" ", 1)[1])
     except AuthError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
-from security.sanitizer import sanitize_for_log
+from backend.security.sanitizer import sanitize_for_log
 
 # Setup Logging with our centralized configuration
 logger = get_logger(__name__)
@@ -44,8 +44,8 @@ async def lifespan(app: FastAPI):
 
     # Warm up all registered agents (decorators run on import of the agents package)
     try:
-        import agents  # triggers @AgentRegistry.register decorators
-        from agents.registry import AgentRegistry
+        import backend.agents  # triggers @AgentRegistry.register decorators
+        from backend.agents.registry import AgentRegistry
         logger.info(f"AgentRegistry ready: {AgentRegistry.get_all_keys()}")
     except Exception as e:
         logger.error(f"Failed to load AgentRegistry: {e}", exc_info=True)

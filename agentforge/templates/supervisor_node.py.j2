@@ -7,8 +7,8 @@ to the appropriate agent based on the intent set by the query_router_node.
 """
 
 from ..state import AgentState
-from agents.registry import AgentRegistry
-from observability.logging import get_logger, log_with_props, log_execution_time, RequestContext
+from backend.agents.registry import AgentRegistry
+from backend.observability.logging import get_logger, log_with_props, log_execution_time, RequestContext
 
 logger = get_logger(__name__)
 

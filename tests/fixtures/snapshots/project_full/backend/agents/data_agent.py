@@ -8,10 +8,10 @@ from backend.llm.factory import get_chat_model
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.tools import tool
 
-from agents.base_agent import BaseAgent
-from agents.registry import AgentRegistry
-from observability.logging import get_logger
-from observability.tracing import observe
+from backend.agents.base_agent import BaseAgent
+from backend.agents.registry import AgentRegistry
+from backend.observability.logging import get_logger
+from backend.observability.tracing import observe
 
 logger = get_logger(__name__)
 

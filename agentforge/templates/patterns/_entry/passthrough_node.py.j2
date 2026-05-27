@@ -21,7 +21,7 @@ Valid intents for this project: {% for intent in valid_intents %}{{ intent }}{% 
 from backend.llm.factory import get_chat_model
 import json
 from ..state import AgentState
-from observability.logging import get_logger, log_with_props, log_execution_time, RequestContext
+from backend.observability.logging import get_logger, log_with_props, log_execution_time, RequestContext
 
 logger = get_logger(__name__)
 

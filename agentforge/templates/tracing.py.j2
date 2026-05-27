@@ -27,7 +27,7 @@ configure_langfuse(
 
 def _get_workflow():
     # Lazy import avoids a circular dep with graph.workflow at module-import time.
-    from graph.workflow import get_workflow
+    from backend.graph.workflow import get_workflow
     return get_workflow()
 
 
@@ -45,7 +45,7 @@ from agentforge_runtime.observability import noop_observe as observe
 
 
 def trace_agent_run(query):
-    from graph.workflow import get_workflow
+    from backend.graph.workflow import get_workflow
     return get_workflow().invoke({"query": query})
 {% endif %}
 {%- elif enable_tracing %}
@@ -56,7 +56,7 @@ from opentelemetry import trace
 import os
 import time
 from dotenv import load_dotenv
-from observability.logging import get_logger, RequestContext, log_with_props, log_execution_time
+from backend.observability.logging import get_logger, RequestContext, log_with_props, log_execution_time
 
 # Initialize logger
 logger = get_logger(__name__)
@@ -91,7 +91,7 @@ def trace_agent_run(query: str):
                   request_id=request_id)
     
     # Import here to avoid circular imports
-    from graph.workflow import get_workflow
+    from backend.graph.workflow import get_workflow
     
     start_time = time.time()
     try:
@@ -191,7 +191,7 @@ def trace_agent_run(query: str) -> Any:
     
     Import here to avoid circular imports
     """
-    from graph.workflow import get_workflow
+    from backend.graph.workflow import get_workflow
     
     # Get the workflow and invoke it directly
     workflow = get_workflow()

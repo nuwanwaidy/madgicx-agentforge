@@ -7,7 +7,7 @@ queries as 'sql', 'analytics' and routes them accordingly.
 
 from backend.llm.factory import get_chat_model
 from ..state import AgentState
-from observability.logging import get_logger, log_with_props, log_execution_time, RequestContext
+from backend.observability.logging import get_logger, log_with_props, log_execution_time, RequestContext
 
 # Initialize logger
 logger = get_logger(__name__)

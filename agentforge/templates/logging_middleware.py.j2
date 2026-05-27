@@ -17,8 +17,8 @@ import traceback
 from agentforge_runtime.observability import RequestContext, get_logger
 from agentforge_runtime.security.sanitizer import {% if enable_ip_pseudonymization %}pseudonymize_ip, {% endif %}sanitize_for_log
 {% else %}
-from observability.logging import get_logger, RequestContext
-from security.sanitizer import {% if enable_ip_pseudonymization %}pseudonymize_ip, {% endif %}sanitize_for_log
+from backend.observability.logging import get_logger, RequestContext
+from backend.security.sanitizer import {% if enable_ip_pseudonymization %}pseudonymize_ip, {% endif %}sanitize_for_log
 {% endif %}
 {% if structured_logging %}
 from structlog.contextvars import clear_contextvars

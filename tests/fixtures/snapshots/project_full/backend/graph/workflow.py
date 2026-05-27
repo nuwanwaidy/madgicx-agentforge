@@ -21,8 +21,8 @@ from .nodes.feedback_node import (
 # When checkpointing is enabled, your ASGI lifespan MUST await init_checkpointer()
 # before any request invokes the graph.
 from .checkpointer import init_checkpointer, aclose_checkpointer, get_checkpointer
-from observability.logging import get_logger
-import agents  # ensure all @AgentRegistry.register decorators execute
+from backend.observability.logging import get_logger
+import backend.agents  # ensure all @AgentRegistry.register decorators execute
 
 logger = get_logger(__name__)
 
