@@ -25,7 +25,7 @@ import json
 import re
 from typing import Any
 
-from langchain_openai import ChatOpenAI
+from backend.llm.factory import get_chat_model
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableConfig
 
@@ -169,7 +169,7 @@ async def plan_and_run_node(state: dict[str, Any], config: RunnableConfig) -> di
     else:
         logger.info("plan_and_run_node: generating initial plan")
 
-    llm = ChatOpenAI(model="{{ planner_llm_model }}", temperature={{ planner_llm_temperature }})
+    llm = get_chat_model("{{ planner_llm_provider }}", "{{ planner_llm_model }}", temperature={{ planner_llm_temperature }})
     messages = _build_prompt(query, context, replan_reason)
 
     response: AIMessage = await llm.ainvoke(messages, config=config)

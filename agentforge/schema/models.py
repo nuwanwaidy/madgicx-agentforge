@@ -846,6 +846,13 @@ class PlannerConfig(BaseModel):
         True,
         description="Run ComposerNode to stitch solver results into a final answer.",
     )
+    llm_provider: str = Field(
+        "openai",
+        description=(
+            "LLM provider used for planner, validator, and composer nodes. "
+            "Routed through backend/llm/factory.get_chat_model() at runtime."
+        ),
+    )
     llm_model: str = Field(
         "gpt-4o-mini",
         description="LLM model used for planner, validator, and composer nodes.",

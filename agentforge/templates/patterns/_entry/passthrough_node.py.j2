@@ -18,11 +18,7 @@ dict from the free-text ``query`` field.
 
 Valid intents for this project: {% for intent in valid_intents %}{{ intent }}{% if not loop.last %}, {% endif %}{% endfor %}
 """
-{% if router_llm_provider == "anthropic" %}
-from langchain_anthropic import ChatAnthropic
-{% else %}
-from langchain_openai import ChatOpenAI
-{% endif %}
+from backend.llm.factory import get_chat_model
 import json
 from ..state import AgentState
 from observability.logging import get_logger, log_with_props, log_execution_time, RequestContext
@@ -72,11 +68,7 @@ async def passthrough_node(state: AgentState) -> AgentState:
 
     try:
         # Reuse the router LLM — cheap, fast, deterministic at temperature=0.
-        {% if router_llm_provider == "anthropic" %}
-        llm = ChatAnthropic(model_name="{{ router_llm_model }}", temperature=0)
-        {% else %}
-        llm = ChatOpenAI(model="{{ router_llm_model }}", temperature=0)
-        {% endif %}
+        llm = get_chat_model("{{ router_llm_provider }}", "{{ router_llm_model }}", temperature=0)
 
         {% if entry_screen_context_fields %}
         # Build optional screen-context section from populated contextvars.

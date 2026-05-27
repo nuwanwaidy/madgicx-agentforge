@@ -627,6 +627,12 @@
           "title": "Composer Enabled",
           "type": "boolean"
         },
+        "llm_provider": {
+          "default": "openai",
+          "description": "LLM provider used for planner, validator, and composer nodes. Routed through backend/llm/factory.get_chat_model() at runtime.",
+          "title": "Llm Provider",
+          "type": "string"
+        },
         "llm_model": {
           "default": "gpt-4o-mini",
           "description": "LLM model used for planner, validator, and composer nodes.",

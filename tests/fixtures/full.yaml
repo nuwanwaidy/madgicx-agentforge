@@ -24,6 +24,7 @@ agents:
 
   - key: analytics
     class_name: AnalyticsAgent
+    llm_provider: anthropic
     llm_model: claude-3-5-sonnet-20241022
     system_prompt: |
       You are an analytics assistant that helps users analyze data.

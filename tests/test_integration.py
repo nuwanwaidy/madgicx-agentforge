@@ -52,10 +52,10 @@ def test_all_flags_on_integration():
 
     # ── Router vendor neutrality (Feature 2) ──────────────────────────
     router_py = rendered["backend/graph/nodes/query_router_node.py"]
-    assert "from langchain_anthropic import ChatAnthropic" in router_py
-    assert "ChatAnthropic(model_name=" in router_py
-    assert "ChatOpenAI" not in router_py
-    assert "langchain_openai" not in router_py
+    assert "from backend.llm.factory import get_chat_model" in router_py
+    assert 'get_chat_model("anthropic"' in router_py
+    assert "from langchain_anthropic" not in router_py
+    assert "from langchain_openai" not in router_py
 
     requirements = rendered["requirements.txt"]
     assert "langchain-anthropic>=0.1.0" in requirements
