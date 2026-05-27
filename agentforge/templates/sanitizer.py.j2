@@ -1,3 +1,19 @@
+{% if module_mode["sanitizer"] == "linked" -%}
+"""sanitizer — re-exported from agentforge_runtime.security.sanitizer.
+
+Both sanitize_for_log and pseudonymize_ip are available; project owners use
+whichever is needed (pseudonymize_ip is only called by middleware when
+observability.enable_ip_pseudonymization is True).
+"""
+from agentforge_runtime.security.sanitizer import sanitize_for_log
+{% if enable_ip_pseudonymization %}
+from agentforge_runtime.security.sanitizer import pseudonymize_ip
+
+__all__ = ["sanitize_for_log", "pseudonymize_ip"]
+{% else %}
+__all__ = ["sanitize_for_log"]
+{% endif %}
+{%- else -%}
 {# sanitizer.py.j2 - Input sanitization utilities #}
 """
 Input sanitization utilities for safe logging and data output.
@@ -73,3 +89,4 @@ def pseudonymize_ip(ip: str) -> str:
     except Exception:
         return "[unknown]"
 {% endif %}
+{%- endif %}

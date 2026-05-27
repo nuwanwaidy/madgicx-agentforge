@@ -68,6 +68,18 @@ TemplateMapEntry = Union[
 ]
 
 
+def _runtime_module_mode(config: ProjectConfig, slug: str) -> str:
+    """Resolve the linked/vendored emission mode for a single migratable module."""
+    return config.runtime_overrides.get(slug, config.runtime_mode)
+
+
+def _resolve_factory_template(config: ProjectConfig) -> str:
+    """Swap factory template based on runtime_mode (linked vs vendored)."""
+    if _runtime_module_mode(config, "factory") == "linked":
+        return "llm_factory_stub.py.j2"
+    return "llm_factory.py.j2"
+
+
 def _resolve_logging_template(config: ProjectConfig) -> str:
     """Swap between the stdlib and structlog logging templates based on flag."""
     if config.observability.structured_logging:
@@ -696,7 +708,7 @@ STATIC_TEMPLATE_MAP: list[TemplateMapEntry] = [
     # backend/llm/__init__.py makes the directory a Python package.
     # backend/llm/factory.py is a static (no Jinja substitutions) Python module.
     ("__init__.py.j2",                "backend/llm/__init__.py"),
-    ("llm_factory.py.j2",             "backend/llm/factory.py"),
+    (_resolve_factory_template,       "backend/llm/factory.py"),
     # ── Static (per-project) templates ────────────────────────────────────────
     ("base_agent.py.j2",            "backend/agents/base_agent.py"),
     ("registry.py.j2",              "backend/agents/registry.py"),

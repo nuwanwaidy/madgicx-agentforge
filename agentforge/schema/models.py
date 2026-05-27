@@ -602,7 +602,15 @@ LEGACY_DEFAULT_PATTERN: Final[str] = "orchestrator"
 
 # Module slugs eligible for linked/vendored emission via runtime_mode /
 # runtime_overrides. Grown as Phase B migrates more modules into agentforge-runtime.
-MIGRATABLE_RUNTIME_MODULES: Final[frozenset[str]] = frozenset({"base_agent", "registry"})
+MIGRATABLE_RUNTIME_MODULES: Final[frozenset[str]] = frozenset({
+    "base_agent",
+    "registry",
+    "factory",
+    "mcp_client",
+    "state",
+    "prompt_secret_scanner",
+    "sanitizer",
+})
 """The implicit pattern used for configs that predate the v2 `pattern` top-level key.
 This is the single source of truth for the literal string — all other modules must
 import this constant rather than hardcoding the string.
