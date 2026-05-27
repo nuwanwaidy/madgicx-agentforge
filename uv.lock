@@ -8,7 +8,7 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "agentforge"
+name = "agentforge-scaffold"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

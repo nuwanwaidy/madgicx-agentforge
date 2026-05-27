@@ -55,7 +55,7 @@ A scaffolded project pins `agentforge-runtime>={floor}.0,<{major+1}.0.0` in its 
 
 ```bash
 # Install from PyPI (CLI + runtime; runtime is a dependency of every scaffold)
-pip install agentforge agentforge-runtime
+pip install agentforge-scaffold agentforge-runtime
 
 # Or install from source (editable; both packages)
 git clone https://github.com/IndikaMaligaspe/agentforge.git
@@ -918,7 +918,7 @@ Workflow: [`.github/workflows/release.yml`](.github/workflows/release.yml). Ever
 3. Add an Argo / Jenkins / GitLab CI workflow inside your VPN that:
    - Pulls the build artifact from the GitHub Actions run (or rebuilds via `python -m build` against `agentforge-runtime/`).
    - Calls `scripts/publish_package.py --repo-url https://nexus.your-org/repository/pypi-hosted/` with `TWINE_USERNAME` / `TWINE_PASSWORD` from your secret store.
-4. Internal users `pip install agentforge agentforge-runtime --index-url https://nexus.your-org/repository/pypi-hosted/simple/`.
+4. Internal users `pip install agentforge-scaffold agentforge-runtime --index-url https://nexus.your-org/repository/pypi-hosted/simple/`.
 
 Full Argo example + alternative recipes (alongside PyPI, internal-only, manual local-from-laptop) are in [`agentforge-runtime/UPGRADE.md`](agentforge-runtime/UPGRADE.md) under "Publishing to an internal index".
 
