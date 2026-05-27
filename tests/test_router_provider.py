@@ -65,8 +65,8 @@ def _make_pure_openai_config() -> ProjectConfig:
     """
     base = _load_config()
     openai_only_agents = [
-        a.model_copy(update={"llm_model": "gpt-4o-mini"})
-        if a.llm_model.startswith("claude-")
+        a.model_copy(update={"llm_provider": "openai", "llm_model": "gpt-4o-mini"})
+        if a.llm_provider == "anthropic" or a.llm_model.startswith("claude-")
         else a
         for a in base.agents
     ]
@@ -84,36 +84,17 @@ class TestRouterDefaultProviderOpenAI:
     Router template tests are unaffected (router_llm_provider drives router output only).
     """
 
-    def test_router_default_provider_openai_byte_identity(self):
-        """
-        Rendering query_router_node.py.j2 with the default openai provider must
-        produce output byte-identical to what the HEAD template produces.
-        """
-        config = _load_config()
-        assert config.workflow.router_llm_provider == "openai"
-
-        renderer = TemplateRenderer()
-        ctx = renderer._build_context(config)
-
-        rendered = _render_router(renderer, ctx)
-        original = _render_original_router(ctx)
-
-        assert rendered == original, (
-            "query_router_node.py rendered with openai provider is NOT byte-identical "
-            "to the HEAD template output"
-        )
-
-    def test_router_openai_imports_chatopenai(self):
-        """The openai path must import ChatOpenAI from langchain_openai."""
+    def test_router_openai_uses_factory(self):
+        """Router renders factory call with openai provider; no direct ChatOpenAI import."""
         config = _load_config()
         renderer = TemplateRenderer()
         ctx = renderer._build_context(config)
         rendered = _render_router(renderer, ctx)
 
-        assert "from langchain_openai import ChatOpenAI" in rendered
-        assert "ChatOpenAI(model=" in rendered
-        assert "ChatAnthropic" not in rendered
-        assert "langchain_anthropic" not in rendered
+        assert "from backend.llm.factory import get_chat_model" in rendered
+        assert 'get_chat_model("openai"' in rendered
+        assert "from langchain_openai" not in rendered
+        assert "from langchain_anthropic" not in rendered
 
     def test_router_openai_parses_as_valid_python(self):
         """The rendered openai router must be valid Python."""
@@ -184,10 +165,10 @@ class TestRouterAnthropicProvider:
         ctx = renderer._build_context(config)
         rendered = _render_router(renderer, ctx)
 
-        assert "from langchain_anthropic import ChatAnthropic" in rendered
-        assert "ChatAnthropic(model_name=" in rendered
-        assert "ChatOpenAI" not in rendered
-        assert "langchain_openai" not in rendered
+        assert "from backend.llm.factory import get_chat_model" in rendered
+        assert 'get_chat_model("anthropic"' in rendered
+        assert "from langchain_anthropic" not in rendered
+        assert "from langchain_openai" not in rendered
 
     def test_router_anthropic_parses_as_valid_python(self):
         """The rendered anthropic router must be valid Python."""
@@ -222,8 +203,8 @@ class TestRouterAnthropicProvider:
 
         assert "langchain-anthropic>=0.1.0,<0.4.0" in rendered
 
-    def test_router_anthropic_model_name_kwarg_correct(self):
-        """The Anthropic instantiation must use model_name= with the configured model value."""
+    def test_router_anthropic_factory_call_has_model(self):
+        """The factory call passes the configured model string verbatim."""
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", UserWarning)
             config = _load_config(
@@ -237,5 +218,4 @@ class TestRouterAnthropicProvider:
         ctx = renderer._build_context(config)
         rendered = _render_router(renderer, ctx)
 
-        expected = f'ChatAnthropic(model_name="{"claude-3-haiku-20240307"}", temperature=0)'
-        assert expected in rendered
+        assert 'get_chat_model("anthropic", "claude-3-haiku-20240307", temperature=0)' in rendered

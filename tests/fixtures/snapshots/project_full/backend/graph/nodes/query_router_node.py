@@ -5,7 +5,7 @@ This module contains the query_router_node function that classifies
 queries as 'data', 'analytics' and routes them accordingly.
 """
 
-from langchain_openai import ChatOpenAI
+from backend.llm.factory import get_chat_model
 from ..state import AgentState
 from observability.logging import get_logger, log_with_props, log_execution_time, RequestContext
 
@@ -34,8 +34,8 @@ def query_router_node(state: AgentState) -> AgentState:
                   query_length=len(state['query']) if 'query' in state else 0)
     
     try:
-        # Initialize a fast LLM for classification
-        llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+        # Initialize a fast LLM for classification via the provider factory.
+        llm = get_chat_model("openai", "gpt-4o-mini", temperature=0)
         
         # Build the classification prompt
         ROUTER_PROMPT = """Classify the user's question as one of: data, analytics.

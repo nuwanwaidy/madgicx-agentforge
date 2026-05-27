@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from langchain_openai import ChatOpenAI
+from backend.llm.factory import get_chat_model
 from langchain_core.messages import AIMessage, SystemMessage, HumanMessage
 from langchain_core.runnables import RunnableConfig
 
@@ -66,7 +66,7 @@ async def composer_node(
         HumanMessage(content=query),
     ]
 
-    llm = ChatOpenAI(model="{{ planner_llm_model }}", temperature={{ planner_llm_temperature }})
+    llm = get_chat_model("{{ planner_llm_provider }}", "{{ planner_llm_model }}", temperature={{ planner_llm_temperature }})
     response: AIMessage = await llm.ainvoke(messages, config=config)
     output: str = response.content if hasattr(response, "content") else str(response)
 

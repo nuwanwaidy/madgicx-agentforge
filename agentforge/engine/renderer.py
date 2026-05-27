@@ -62,18 +62,6 @@ TemplateMapEntry = Union[
 ]
 
 
-def _derive_provider_from_model(model: str) -> str:
-    """Transitional helper from Branch A1. Will be replaced by `agent.llm_provider` in A3.
-
-    Maps a model identifier to its LLM provider name using a conservative
-    prefix check.  Only ``claude-`` prefix routes to Anthropic; everything
-    else (gpt-*, o1-*, unknown) defaults to openai.
-    """
-    if model.startswith("claude-"):
-        return "anthropic"
-    return "openai"
-
-
 def _resolve_logging_template(config: ProjectConfig) -> str:
     """Swap between the stdlib and structlog logging templates based on flag."""
     if config.observability.structured_logging:
@@ -345,11 +333,9 @@ class TemplateRenderer:
 
         # Dynamic (per-agent) templates
         for agent in config.agents:
-            derived = _derive_provider_from_model(agent.llm_model)
             agent_dict = {
                 **agent.model_dump(),
-                "derived_provider": derived,
-                "capabilities": dataclasses.asdict(capabilities_for(derived)),
+                "capabilities": dataclasses.asdict(capabilities_for(agent.llm_provider)),
             }
             agent_ctx = {**ctx, "agent": agent_dict}
             content = self._render(env, "agent.py.j2", agent_ctx)
@@ -385,11 +371,9 @@ class TemplateRenderer:
         """
         env = self._get_env(config)
         ctx = self._build_context(config)
-        derived = _derive_provider_from_model(agent.llm_model)
         agent_dict = {
             **agent.model_dump(),
-            "derived_provider": derived,
-            "capabilities": dataclasses.asdict(capabilities_for(derived)),
+            "capabilities": dataclasses.asdict(capabilities_for(agent.llm_provider)),
         }
         agent_ctx = {**ctx, "agent": agent_dict}
 
@@ -577,6 +561,7 @@ class TemplateRenderer:
         data["planner_precheck_enabled"] = _planner.precheck_enabled if _planner is not None else True
         data["planner_validator_enabled"]= _planner.validator_enabled if _planner is not None else True
         data["planner_composer_enabled"] = _planner.composer_enabled  if _planner is not None else True
+        data["planner_llm_provider"]     = _planner.llm_provider     if _planner is not None else "openai"
         data["planner_llm_model"]        = _planner.llm_model        if _planner is not None else "gpt-4o-mini"
         data["planner_llm_temperature"]  = _planner.llm_temperature  if _planner is not None else 0.0
         # Tool names from the project's declared agent tools — used by planner templates
@@ -645,7 +630,7 @@ class TemplateRenderer:
         # requirements.txt.j2 to gate provider-specific dependency blocks.
         # Also includes the router provider so the condition is a single check.
         data["used_providers"] = {
-            _derive_provider_from_model(a.llm_model) for a in config.agents
+            a.llm_provider for a in config.agents
         } | {config.workflow.router_llm_provider}
         # Project-level capability flags driven by the router's provider — used by
         # templates that aren't agent-scoped (e.g. validation_node).

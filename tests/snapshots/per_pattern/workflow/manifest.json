@@ -12,7 +12,7 @@
     "backend/__init__.py": "4f245e3dd612ae877948fdf7cb4050dc1cf0b4e3798652b0d103d4a711839b52",
     "backend/agents/__init__.py": "a4e72ad0fb8bb454a56948b098c7c9946ded12b425d87caed448907470a93b8b",
     "backend/agents/base_agent.py": "7e3a466cc8455f0a043d345c7de8c7be952245af2704bfb62d5d7fcc1d8066e3",
-    "backend/agents/campaign_ops_agent.py": "dc6b2a987f03481d410b176a033f956237cdee31bc6ef8b1bcdce2e6dcfa0ad5",
+    "backend/agents/campaign_ops_agent.py": "2e5655757a4bf68e93b7a7a42320b7c7f3cafd88579f6e24050dad322386cdef",
     "backend/agents/registry.py": "09a497dc0f922c71aeefc7eeb76d1915d0c398585289d0792e33ab548a93e8d7",
     "backend/config/__init__.py": "4f245e3dd612ae877948fdf7cb4050dc1cf0b4e3798652b0d103d4a711839b52",
     "backend/config/memory_settings.py": "8c32d66b27a8a364c242281521baab23ce2e6e91f4442974440730b1404f45bf",
