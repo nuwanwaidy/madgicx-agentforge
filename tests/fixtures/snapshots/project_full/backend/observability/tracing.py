@@ -24,7 +24,7 @@ configure_langfuse(
 
 def _get_workflow():
     # Lazy import avoids a circular dep with graph.workflow at module-import time.
-    from graph.workflow import get_workflow
+    from backend.graph.workflow import get_workflow
     return get_workflow()
 
 

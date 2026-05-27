@@ -17,14 +17,14 @@ import time
 from typing import Union, Dict, Any, Optional
 from contextlib import asynccontextmanager
 {% if enable_tracing %}
-from observability.tracing import trace_agent_run, langfuse
+from backend.observability.tracing import trace_agent_run, langfuse
 {% endif %}
-from observability.logging import get_logger, RequestContext, log_with_props, log_execution_time
-from middleware.logging_middleware import LoggingMiddleware
+from backend.observability.logging import get_logger, RequestContext, log_with_props, log_execution_time
+from backend.middleware.logging_middleware import LoggingMiddleware
 {% if auth_type == "jwt" %}
 from fastapi import Header
-from security.jwt import verify_token
-from security.dtos import AuthError
+from backend.security.jwt import verify_token
+from backend.security.dtos import AuthError
 
 async def auth_dep(authorization: str = Header(..., alias="Authorization")) -> dict:
     if not authorization.lower().startswith("bearer "):
@@ -34,11 +34,11 @@ async def auth_dep(authorization: str = Header(..., alias="Authorization")) -> d
     except AuthError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
 {% elif auth_type == "api_key" %}
-from security.auth import get_api_key as auth_dep
+from backend.security.auth import get_api_key as auth_dep
 {% endif %}
-from security.sanitizer import sanitize_for_log
+from backend.security.sanitizer import sanitize_for_log
 {% if entry_type == "direct" %}
-from graph.direct_entry import DirectEntryRequest
+from backend.graph.direct_entry import DirectEntryRequest
 {% endif %}
 
 # Setup Logging with our centralized configuration
@@ -90,8 +90,8 @@ async def lifespan(app: FastAPI):
 
     # Warm up all registered agents (decorators run on import of the agents package)
     try:
-        import agents  # triggers @AgentRegistry.register decorators
-        from agents.registry import AgentRegistry
+        import backend.agents  # triggers @AgentRegistry.register decorators
+        from backend.agents.registry import AgentRegistry
         logger.info(f"AgentRegistry ready: {AgentRegistry.get_all_keys()}")
     except Exception as e:
         logger.error(f"Failed to load AgentRegistry: {e}", exc_info=True)
@@ -178,7 +178,7 @@ def handle_query(request: QueryRequest{% if enable_auth %}, _key: str = Depends(
             {% if enable_tracing %}
             result = trace_agent_run(query)
             {% else %}
-            from graph.workflow import get_workflow
+            from backend.graph.workflow import get_workflow
             workflow = get_workflow()
             result = workflow.invoke({"query": query})
             {% endif %}
@@ -231,8 +231,8 @@ async def handle_query(request: QueryRequest{% if enable_auth %}, _key: str = De
         start_time = time.time()
 
         with log_execution_time(logger, "query_processing"):
-            from graph.nodes.passthrough_node import passthrough_node
-            from graph.workflow import get_workflow
+            from backend.graph.nodes.passthrough_node import passthrough_node
+            from backend.graph.workflow import get_workflow
 
             initial_state = {"query": query, "intent": intent}
             state_with_inputs = await passthrough_node(initial_state)
@@ -271,7 +271,7 @@ def handle_query(request: DirectEntryRequest{% if enable_auth %}, _key: str = De
         start_time = time.time()
 
         with log_execution_time(logger, "query_processing"):
-            from graph.workflow import get_workflow
+            from backend.graph.workflow import get_workflow
             initial_state = {"intent": intent, "inputs": inputs, "query": ""}
             workflow = get_workflow()
             result = workflow.invoke(initial_state)

@@ -8,8 +8,8 @@ import datetime
 import json
 from decimal import Decimal
 from dotenv import load_dotenv
-from observability.logging import get_logger, log_with_props, log_execution_time, RequestContext
-from security.sql_validator import is_select_only, validate_table_name
+from backend.observability.logging import get_logger, log_with_props, log_execution_time, RequestContext
+from backend.security.sql_validator import is_select_only, validate_table_name
 from widget_formatter import DateTimeEncoder
 
 # Initialize logger

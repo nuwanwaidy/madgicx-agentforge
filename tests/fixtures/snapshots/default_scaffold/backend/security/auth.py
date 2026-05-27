@@ -14,7 +14,7 @@ Example
 .. code-block:: python
 
     from fastapi import Depends
-    from security.auth import get_api_key
+    from backend.security.auth import get_api_key
 
     @app.post("/query")
     def handle_query(req: QueryRequest, _key: str = Depends(get_api_key)):
@@ -25,7 +25,7 @@ import secrets
 import logging
 from fastapi import Security, HTTPException, status
 from fastapi.security import APIKeyHeader
-from observability.logging import get_logger
+from backend.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

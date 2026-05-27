@@ -57,7 +57,7 @@ from .nodes.validator_node import validator_node
 {% if planner_composer_enabled %}
 from .nodes.composer_node import composer_node
 {% endif %}
-from observability.logging import get_logger
+from backend.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

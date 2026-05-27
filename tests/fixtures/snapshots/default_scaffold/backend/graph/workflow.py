@@ -18,8 +18,8 @@ from .nodes.feedback_node import (
     feedback_router,
     MAX_FEEDBACK_ATTEMPTS,
 )
-from observability.logging import get_logger
-import agents  # ensure all @AgentRegistry.register decorators execute
+from backend.observability.logging import get_logger
+import backend.agents  # ensure all @AgentRegistry.register decorators execute
 
 logger = get_logger(__name__)
 

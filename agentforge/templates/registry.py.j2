@@ -14,8 +14,8 @@ VALID_INTENTS = {{ valid_intents }}
 AgentRegistry — auto-discovery and registration of agents.
 """
 from typing import Dict, Type, Callable, TypeVar
-from agents.base_agent import BaseAgent
-from observability.logging import get_logger
+from backend.agents.base_agent import BaseAgent
+from backend.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

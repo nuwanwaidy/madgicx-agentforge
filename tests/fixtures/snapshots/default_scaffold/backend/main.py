@@ -4,11 +4,11 @@ from pydantic import BaseModel, Field
 import time
 from typing import Union, Dict, Any, Optional
 from contextlib import asynccontextmanager
-from observability.tracing import trace_agent_run, langfuse
-from observability.logging import get_logger, RequestContext, log_with_props, log_execution_time
-from middleware.logging_middleware import LoggingMiddleware
-from security.auth import get_api_key as auth_dep
-from security.sanitizer import sanitize_for_log
+from backend.observability.tracing import trace_agent_run, langfuse
+from backend.observability.logging import get_logger, RequestContext, log_with_props, log_execution_time
+from backend.middleware.logging_middleware import LoggingMiddleware
+from backend.security.auth import get_api_key as auth_dep
+from backend.security.sanitizer import sanitize_for_log
 
 # Setup Logging with our centralized configuration
 logger = get_logger(__name__)
@@ -34,8 +34,8 @@ async def lifespan(app: FastAPI):
 
     # Warm up all registered agents (decorators run on import of the agents package)
     try:
-        import agents  # triggers @AgentRegistry.register decorators
-        from agents.registry import AgentRegistry
+        import backend.agents  # triggers @AgentRegistry.register decorators
+        from backend.agents.registry import AgentRegistry
         logger.info(f"AgentRegistry ready: {AgentRegistry.get_all_keys()}")
     except Exception as e:
         logger.error(f"Failed to load AgentRegistry: {e}", exc_info=True)

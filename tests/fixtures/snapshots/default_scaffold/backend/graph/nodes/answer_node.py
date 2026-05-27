@@ -10,7 +10,7 @@ import time
 from typing import Any, Dict
 
 from ..state import AgentState
-from observability.logging import get_logger, log_with_props, RequestContext
+from backend.observability.logging import get_logger, log_with_props, RequestContext
 
 logger = get_logger(__name__)
 
