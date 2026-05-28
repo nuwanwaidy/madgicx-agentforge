@@ -36,7 +36,7 @@ planned, not forced.
 
 The flow (`.github/workflows/release.yml`, runs on a `self-hosted` runner):
 
-1. Conventional-commit messages on `master` (`feat:`, `fix:`, etc.) accrue into a
+1. Conventional-commit messages on `main` (`feat:`, `fix:`, etc.) accrue into a
    release PR that release-please opens and keeps up to date — it bumps the
    version in `agentforge-runtime/pyproject.toml` and updates the changelog.
 2. Merging that PR tags the release (`runtime-vX.Y.Z`) and creates the GitHub
