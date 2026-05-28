@@ -8,7 +8,7 @@
     ".pre-commit-config.yaml": "041fba184c0c790c949f3025c568145d16f3462626957a2b30ed957a99ad56af",
     ".secretscanignore": "f1dbce840767677814fff581cd7e6b9d9849bc1c34ed03ab7ac183261df3388e",
     "Makefile": "5240c22047d8f2928cdf60fd650bf131a0e2ad7214b1a7cebc8f651b9f3b9e31",
-    "README.md": "4d2413ada8ec32883599c9c2b9887b6d700911b0231f19c386794fc5c67b7136",
+    "README.md": "da83f11149623af1b39ec72863284b9a4c4b1a0f395e129d5f7a03bfa5ec1931",
     "backend/__init__.py": "2aa614bd160d2d61dabc0cfab87f9bc5d81db633b29bfafe7fdead5ec81998a3",
     "backend/agents/__init__.py": "a4e72ad0fb8bb454a56948b098c7c9946ded12b425d87caed448907470a93b8b",
     "backend/agents/analytics_agent_agent.py": "42951fb8a9189f55a8ddd7f6227eb8fe729cbca6de24a97b4220d34875740c09",
@@ -41,6 +41,6 @@
     "backend/services/http_tool.py": "21e8af96d9cbda70936145e5b7e66500e09b583d2a3b701092cce227905d64fb",
     "backend/services/mcp_client.py": "dddf6fd759bf6a5118e69bcddd3761cea972dd4fe25300199332ade0037deb31",
     "backend/services/tool_registry.py": "b7f5ebd8db3f0e9b7ac377f321e8553d3be0f0bad46f43d3eb9ab993178314f1",
-    "requirements.txt": "2d1aed3c60a5267c66d79732fbbedaa5d449768b6a85da480a9d189ce26813a4"
+    "requirements.txt": "f3d3537657474054fa4086e085d53e37be28403306329b103cb86f09c0096324"
   }
 }

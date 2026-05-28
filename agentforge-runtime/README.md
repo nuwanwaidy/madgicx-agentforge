@@ -9,8 +9,10 @@ of regenerating the scaffold.
 
 ## Install
 
+Published to the Madgicx Nexus index, not PyPI:
+
 ```bash
-pip install agentforge-runtime
+pip install --extra-index-url https://nexus.tools.madgicx.com/repository/pypi/simple/ agentforge-runtime
 ```
 
 ## Layout

@@ -30,95 +30,46 @@ planned, not forced.
 
 ## Releases
 
-`agentforge` (CLI) and `agentforge-runtime` ship from the same monorepo. Tags
-trigger both via the release matrix at `.github/workflows/release.yml`. Tag
-formats:
+`agentforge-runtime` is released to the Madgicx Nexus index via
+[release-please](https://github.com/googleapis/release-please). The CLI
+(`agentforge`) is git-installed per project policy and is not published.
 
-- `cli-vX.Y.Z` — publishes `agentforge` X.Y.Z to PyPI.
-- `runtime-vX.Y.Z` — publishes `agentforge-runtime` X.Y.Z to PyPI.
+The flow (`.github/workflows/release.yml`, runs on a `self-hosted` runner):
 
-Policy:
+1. Conventional-commit messages on `master` (`feat:`, `fix:`, etc.) accrue into a
+   release PR that release-please opens and keeps up to date — it bumps the
+   version in `agentforge-runtime/pyproject.toml` and updates the changelog.
+2. Merging that PR tags the release (`runtime-vX.Y.Z`) and creates the GitHub
+   release.
+3. On release creation the workflow runs `uv build` + `uv publish --publish-url
+   "$NEXUS_REPOSITORY_URL"` inside `agentforge-runtime/`, uploading to the Madgicx
+   Nexus hosted index.
 
-- **Lockstep major.** CLI 1.x is guaranteed to work with runtime 1.y.
-- **Independent minor/patch within a major.** Either side can ship a minor/patch
-  independently.
-- **Patch releases are paired.** Even when only one side changed, both packages
-  ship a patch on the same tag — simpler compatibility matrix, no drift.
+Config lives at the repo root: `release-please-config.json` +
+`.release-please-manifest.json` (component `runtime`, release-type `python`).
+This mirrors the release setup in `madgicx-tools-registry` and the other Madgicx
+service repos.
 
-See `agentforge/cli/version_check.py` (B3) for the scaffold-time compatibility
-warning. See the CLI's `__compatible_runtime__` constant and the runtime's
-`__compatible_cli__` constant for the floor/ceiling on each side.
+### Secrets
 
-## Publishing to an internal index (Nexus / Artifactory / devpi)
+The publish step uses the org-level GitHub Actions secrets `NEXUS_REPOSITORY_URL`,
+`NEXUS_USERNAME`, and `NEXUS_PASSWORD` (set by devops — same names the other
+Madgicx repos use). The
+release-please step itself only needs the built-in `GITHUB_TOKEN`, so the release
+PR and tag are created even before the Nexus secrets exist; only the `uv publish`
+step fails until they're set. Re-run that job once the secrets land.
 
-The release flow is **build once, publish anywhere**. The public GitHub Actions
-workflow (`.github/workflows/release.yml`) builds wheel + sdist on a
-`runtime-v*` tag, uploads them as a workflow artifact named
-`agentforge-runtime-dist`, and (by default) publishes to PyPI via OIDC trusted
-publishing.
+### Consuming the runtime
 
-To mirror the same artifacts to an internal index — either alongside PyPI or
-instead of it — call `agentforge-runtime/scripts/publish_package.py` with your
-index URL. Same script, any twine-compatible index.
+Generated projects pull the runtime from Nexus automatically — the scaffold's
+`requirements.txt` carries `--extra-index-url
+https://nexus.tools.madgicx.com/repository/pypi/simple/` and (for uv) the
+`pyproject.toml` declares the `madgicx-nexus` index under `[tool.uv.sources]`.
+To install manually:
 
-### Public + internal (alongside)
-
-Keep PyPI publishing on (default), then add a downstream job in your
-internal CI (Argo / Jenkins / GitLab CI) that:
-
-1. Watches GitHub Releases or the `agentforge-runtime-dist` workflow artifact.
-2. Downloads the artifact (the built wheel + sdist).
-3. Runs from inside your VPN:
-
-   ```bash
-   export TWINE_USERNAME=your-nexus-user
-   export TWINE_PASSWORD=$NEXUS_TOKEN
-   python agentforge-runtime/scripts/publish_package.py \
-       --repo-url https://nexus.your-org/repository/pypi-hosted/ \
-       --dist-dir ./downloaded-dist
-   ```
-
-### Internal only (no PyPI)
-
-Fork or import this repo into your internal git. Either:
-
-- **Disable PyPI publishing** by setting the GitHub Actions repository variable
-  `PUBLISH_TO_PYPI=false` (`Settings → Secrets and variables → Actions →
-  Variables`). The build step still runs and uploads artifacts; the PyPI step
-  is skipped.
-- **Or delete `release.yml` entirely** and orchestrate the build via your
-  internal CI (Argo workflow, Jenkins pipeline, etc.). The build is plain
-  `python -m build` inside `agentforge-runtime/`; the publish is the script
-  above pointed at your Nexus.
-
-### Argo example
-
-```yaml
-- name: build
-  template: build-wheel
-  arguments:
-    parameters:
-      - {name: ref, value: "{{workflow.parameters.tag}}"}
-
-- name: publish-nexus
-  template: run-script
-  arguments:
-    parameters:
-      - name: cmd
-        value: |
-          python agentforge-runtime/scripts/publish_package.py \
-            --repo-url https://nexus.example/repository/pypi-hosted/ \
-            --skip-existing
-      - {name: env, value: "TWINE_USERNAME,TWINE_PASSWORD"}
+```bash
+pip install --extra-index-url https://nexus.tools.madgicx.com/repository/pypi/simple/ agentforge-runtime
 ```
-
-Auth is twine-standard: `TWINE_USERNAME` + `TWINE_PASSWORD` from a secret store
-(Argo secrets, Vault, etc.). For token-based registries use the literal
-`TWINE_USERNAME=__token__` + the token as the password.
-
-The script is a thin wrapper (~30 lines) — read
-`agentforge-runtime/scripts/publish_package.py` if you need to customize
-behavior (extra repos, signing, attestations, etc.).
 
 ## Adopting the runtime in an existing flat-copy scaffold
 

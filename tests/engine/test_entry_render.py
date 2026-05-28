@@ -390,22 +390,6 @@ def test_direct_entry_template_no_hardcoded_intent_values() -> None:
     )
 
 
-# ── No Madgicx strings ────────────────────────────────────────────────────────
-
-
-@pytest.mark.parametrize("entry_type", ["intent_router", "passthrough", "direct"])
-def test_no_madgicx_strings(entry_type: str) -> None:
-    """No rendered file must contain 'madgicx' (case-insensitive) for any entry type."""
-    config = _make_config(entry_type)
-    rendered = _render_map(config)
-    violations = [
-        path for path, content in rendered.items() if "madgicx" in content.lower()
-    ]
-    assert not violations, (
-        f"'madgicx' found in rendered files for entry_type={entry_type!r}: {violations}"
-    )
-
-
 # ── TestClient integration tests ──────────────────────────────────────────────
 #
 # Strategy: render the scaffold to tmp_path, register stub modules in sys.modules

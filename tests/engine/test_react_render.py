@@ -430,20 +430,3 @@ def test_orchestrator_agent_uses_single_invoke() -> None:
     assert "StateGraph" not in source, (
         "Orchestrator agent.py must not contain StateGraph — react overlay must not bleed through"
     )
-
-
-# ── No Madgicx strings ────────────────────────────────────────────────────────
-
-
-@pytest.mark.parametrize("max_steps", [3, 12])
-@pytest.mark.parametrize("tool_choice", ["auto", "required"])
-def test_no_madgicx_strings_in_react_render(max_steps: int, tool_choice: str) -> None:
-    """No rendered file for a react project must contain 'madgicx' (case-insensitive)."""
-    config = _make_react_config(max_steps=max_steps, tool_choice=tool_choice)
-    rendered = _render_map(config)
-    violations = [
-        path for path, content in rendered.items() if "madgicx" in content.lower()
-    ]
-    assert not violations, (
-        f"'madgicx' found in rendered files for react pattern: {violations}"
-    )

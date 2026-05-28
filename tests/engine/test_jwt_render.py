@@ -162,27 +162,6 @@ def test_rendered_jwt_settings_compiles_rs256():
         pytest.fail(f"backend/security/jwt_settings.py has a syntax error (RS256): {e}\n\n{source}")
 
 
-# ── No Madgicx strings ────────────────────────────────────────────────────────
-
-@pytest.mark.parametrize("algorithm,extra_kwargs", [
-    ("HS256", {}),
-    ("RS256", {"jwks_url": "https://example.com/.well-known/jwks.json"}),
-])
-def test_no_madgicx_strings_in_rendered_output(algorithm: str, extra_kwargs: dict):
-    """No rendered file must contain the string 'madgicx' (case-insensitive)."""
-    rendered = _render_map(
-        _make_config(auth_type="jwt", jwt_algorithm=algorithm, **extra_kwargs)
-    )
-    violations = []
-    for path, content in rendered.items():
-        if "madgicx" in content.lower():
-            violations.append(path)
-    assert not violations, (
-        f"'madgicx' found in rendered files: {violations}. "
-        "No Madgicx-specific strings may appear in generated output."
-    )
-
-
 # ── .env.example JWT_SECRET ───────────────────────────────────────────────────
 
 def test_env_includes_jwt_secret_for_hs256():

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "pull-request-title-pattern": "Release ${version}",
+  "packages": {
+    "agentforge-runtime": {
+      "release-type": "python",
+      "component": "runtime",
+      "package-name": "agentforge-runtime"
+    }
+  }
+}
