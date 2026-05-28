@@ -915,7 +915,7 @@ AgentForge follows a modular architecture:
 
 `agentforge-runtime` is released to the Madgicx Nexus index via [release-please](https://github.com/googleapis/release-please). The CLI (`agentforge`) is git-installed per project policy and is not published.
 
-1. Conventional-commit messages on `master` (`feat:`, `fix:`) accrue into a release PR that release-please opens and maintains — it bumps the version in `agentforge-runtime/pyproject.toml` and updates the changelog.
+1. Conventional-commit messages on `main` (`feat:`, `fix:`) accrue into a release PR that release-please opens and maintains — it bumps the version in `agentforge-runtime/pyproject.toml` and updates the changelog.
 2. Merging that PR tags the release (`runtime-vX.Y.Z`) and creates the GitHub release.
 3. On release creation, [`.github/workflows/release.yml`](.github/workflows/release.yml) (on a `self-hosted` runner) runs `uv build` + `uv publish --publish-url "$NEXUS_REPOSITORY_URL"` against `agentforge-runtime/`, publishing to the Madgicx Nexus hosted index.
 

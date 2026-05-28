@@ -1,7 +1,7 @@
 name: Release Please
 
 # Madgicx fork release workflow. release-please watches conventional commits on
-# master, opens a release PR, and on merge tags + builds agentforge-runtime and
+# main, opens a release PR, and on merge tags + builds agentforge-runtime and
 # publishes it to the internal Nexus index. Madgicx publishes only to Nexus —
 # the upstream PyPI OIDC path is intentionally dropped here.
 #
@@ -10,7 +10,7 @@ name: Release Please
 on:
   push:
     branches:
-      - master
+      - main
   workflow_dispatch:
 
 permissions:

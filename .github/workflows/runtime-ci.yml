@@ -6,7 +6,7 @@ name: runtime-ci
 
 on:
   push:
-    branches: [master]
+    branches: [main]
     paths:
       - "agentforge-runtime/**"
       - ".github/workflows/runtime-ci.yml"
