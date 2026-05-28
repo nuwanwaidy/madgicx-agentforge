@@ -1,6 +1,6 @@
 # agentforge-runtime
 
-Runtime library for projects scaffolded by [AgentForge](https://github.com/IndikaMaligaspe/agentforge).
+Runtime library for projects scaffolded by [AgentForge](https://github.com/Madgicx/madgicx-agentforge).
 
 Projects scaffolded by AgentForge import their base classes, LLM provider factory, and
 shared utilities from this package. Keeping these modules in a versioned library lets

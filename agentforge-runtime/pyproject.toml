@@ -32,8 +32,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/IndikaMaligaspe/agentforge"
-Repository = "https://github.com/IndikaMaligaspe/agentforge"
+Homepage = "https://github.com/Madgicx/madgicx-agentforge"
+Repository = "https://github.com/Madgicx/madgicx-agentforge"
 
 [tool.hatch.build.targets.wheel]
 packages = ["agentforge_runtime"]
