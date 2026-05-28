@@ -78,6 +78,10 @@ full_stack_agent/
    pip install -r requirements.txt
    ```
 
+   > `agentforge-runtime` is published to the Madgicx Nexus index, not PyPI.
+   > `requirements.txt` already points pip at the index via `--extra-index-url`.
+   > If you use `uv`, the index is configured in `pyproject.toml` instead.
+
 4. Set up environment variables:
    ```bash
    cp .env.example .env

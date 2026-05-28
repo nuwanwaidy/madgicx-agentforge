@@ -67,6 +67,20 @@ dependencies = [
 [tool.hatch.build.targets.wheel]
 packages = ["backend"]
 
+# agentforge-runtime is published to the Madgicx Nexus index, not PyPI.
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple/"
+default = true
+
+[[tool.uv.index]]
+name = "madgicx-nexus"
+url = "https://nexus.tools.madgicx.com/repository/pypi/simple/"
+explicit = true
+
+[tool.uv.sources]
+agentforge-runtime = { index = "madgicx-nexus" }
+
 [tool.hatch.envs.default]
 dependencies = [
   "pytest>=8",

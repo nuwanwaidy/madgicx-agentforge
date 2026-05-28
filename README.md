@@ -49,15 +49,15 @@ A scaffolded project pins `agentforge-runtime>={floor}.0,<{major+1}.0.0` in its 
 - Friendly interactive wizard
 - Composable execution patterns (orchestrator, react, workflow, fanout, planner)
 - Optional GitHub repo creation, multi-tenancy, BigQuery/Postgres stores, MCP tools, JWT auth, structured logging
-- Build-once / publish-anywhere — public PyPI + any internal index (Nexus, Artifactory, devpi) via the same publish script
+- Released to the Madgicx Nexus index via release-please (conventional commits → version bump → `uv publish`)
 
 ## Installation
 
-The **runtime** is on PyPI (every scaffolded project pins it). The **CLI** is distributed from git — `pip install` it directly from the repo, or use `pipx` / `uvx` for an isolated install.
+The **runtime** is published to the Madgicx Nexus index (every scaffolded project pins it). The **CLI** is distributed from git — `pip install` it directly from the repo, or use `pipx` / `uvx` for an isolated install.
 
 ```bash
 # 1. Runtime SDK — required to RUN any scaffolded project
-pip install agentforge-runtime
+pip install --extra-index-url https://nexus.tools.madgicx.com/repository/pypi/simple/ agentforge-runtime
 
 # 2. CLI — required to GENERATE a project. Pick one:
 
@@ -77,7 +77,7 @@ pip install -e .
 pip install -e ./agentforge-runtime
 ```
 
-> Why this split? The runtime is imported BY scaffolded projects at runtime, so it must be pip-resolvable from a public index. The CLI only runs during scaffold generation — git-install works fine. The PyPI name `agentforge` is unfortunately already claimed by an unrelated project; rather than fight for namespace, the CLI distribution stays on git.
+> Why this split? The runtime is imported BY scaffolded projects at runtime, so it must be pip-resolvable from the Nexus index. The CLI only runs during scaffold generation — git-install works fine, so it's not published.
 
 > The `agentforge-runtime` package only needs to be installed in environments that **run** scaffolded projects. If you only use `agentforge` to generate code that you then ship elsewhere, the scaffolded project's `requirements.txt` will pull `agentforge-runtime` for you at `pip install` time.
 
@@ -911,33 +911,15 @@ AgentForge follows a modular architecture:
 - **File Writer**: Writes rendered templates to disk
 - **Interactive Prompts**: Questionary-based wizard for configuration
 
-## Releasing + private-index publishing
+## Releasing to Nexus
 
-Releases ship via tags on this repo:
+`agentforge-runtime` is released to the Madgicx Nexus index via [release-please](https://github.com/googleapis/release-please). The CLI (`agentforge`) is git-installed per project policy and is not published.
 
-- `cli-vX.Y.Z` → publishes `agentforge` to PyPI via OIDC trusted publishing.
-- `runtime-vX.Y.Z` → publishes `agentforge-runtime` to PyPI via OIDC.
+1. Conventional-commit messages on `master` (`feat:`, `fix:`) accrue into a release PR that release-please opens and maintains — it bumps the version in `agentforge-runtime/pyproject.toml` and updates the changelog.
+2. Merging that PR tags the release (`runtime-vX.Y.Z`) and creates the GitHub release.
+3. On release creation, [`.github/workflows/release.yml`](.github/workflows/release.yml) (on a `self-hosted` runner) runs `uv build` + `uv publish --publish-url "$NEXUS_REPOSITORY_URL"` against `agentforge-runtime/`, publishing to the Madgicx Nexus hosted index.
 
-Workflow: [`.github/workflows/release.yml`](.github/workflows/release.yml). Every tag also uploads the built `dist/` (wheel + sdist) as a workflow artifact retained for 30 days.
-
-**Lockstep major / independent minor-patch / paired-patch** policy. CLI 1.x is always compatible with runtime 1.y. See [`agentforge-runtime/UPGRADE.md`](agentforge-runtime/UPGRADE.md) for the full pinning + upgrade policy.
-
-### Publishing to an internal index (Nexus / Artifactory / devpi)
-
-[`agentforge-runtime/scripts/publish_package.py`](agentforge-runtime/scripts/publish_package.py) is a generic twine wrapper used by both the public release workflow and any enterprise CI. Same script, any twine-compatible index.
-
-**Use case — fork into your internal git, publish to Nexus only (no PyPI):**
-
-1. Import the repo into your internal git.
-2. Disable PyPI publishing: set the GitHub Actions repository variable `PUBLISH_TO_PYPI=false` (Settings → Secrets and variables → Actions → Variables). The `release.yml` build step still runs and uploads artifacts; the PyPI step is skipped.
-3. Add an Argo / Jenkins / GitLab CI workflow inside your VPN that:
-   - Pulls the build artifact from the GitHub Actions run (or rebuilds via `python -m build` against `agentforge-runtime/`).
-   - Calls `scripts/publish_package.py --repo-url https://nexus.your-org/repository/pypi-hosted/` with `TWINE_USERNAME` / `TWINE_PASSWORD` from your secret store.
-4. Internal users install:
-   - Runtime from Nexus: `pip install agentforge-runtime --index-url https://nexus.your-org/repository/pypi-hosted/simple/`
-   - CLI from your internal git (since the public CLI dist `agentforge-scaffold` isn't on public PyPI either, your internal mirror is the only place you'd be publishing it from anyway): `pip install git+https://internal-git.your-org/agentforge.git`. Or, if you do choose to publish the CLI to Nexus, add a second `publish_package.py` call in your Argo workflow with `--dist-dir dist/` after running `python -m build` at the repo root.
-
-Full Argo example + alternative recipes (alongside PyPI, internal-only, manual local-from-laptop) are in [`agentforge-runtime/UPGRADE.md`](agentforge-runtime/UPGRADE.md) under "Publishing to an internal index".
+Config: [`release-please-config.json`](release-please-config.json) + [`.release-please-manifest.json`](.release-please-manifest.json) (component `runtime`, release-type `python`). Mirrors the release setup in the other Madgicx repos. The publish step uses the org-level `NEXUS_REPOSITORY_URL` / `NEXUS_USERNAME` / `NEXUS_PASSWORD` Actions secrets (set by devops). See [`agentforge-runtime/UPGRADE.md`](agentforge-runtime/UPGRADE.md) for the full pinning + upgrade policy and consumer install instructions.
 
 ## Contributing
 

@@ -8,7 +8,7 @@
     ".pre-commit-config.yaml": "041fba184c0c790c949f3025c568145d16f3462626957a2b30ed957a99ad56af",
     ".secretscanignore": "f1dbce840767677814fff581cd7e6b9d9849bc1c34ed03ab7ac183261df3388e",
     "Makefile": "5240c22047d8f2928cdf60fd650bf131a0e2ad7214b1a7cebc8f651b9f3b9e31",
-    "README.md": "c29568bfd931f06af7e979408e429285b797ff90ed46cfe0852ac59b5b4cfb0e",
+    "README.md": "f18785188d1079e8f71cd98e77d8b3128dc66433d3391fafd5054b5aeed172b5",
     "backend/__init__.py": "2aa614bd160d2d61dabc0cfab87f9bc5d81db633b29bfafe7fdead5ec81998a3",
     "backend/agents/__init__.py": "a4e72ad0fb8bb454a56948b098c7c9946ded12b425d87caed448907470a93b8b",
     "backend/agents/base_agent.py": "d0755d0b53aa923793139efa4775c01ef867c748edcd419100def6bb2e359b9f",
@@ -45,6 +45,6 @@
     "backend/services/tool_registry.py": "e88dca0ed75482a51928f3dace37bfa0b4815ab31f3a5315e76981b7f40b7a5f",
     "backend/tests/__init__.py": "4f245e3dd612ae877948fdf7cb4050dc1cf0b4e3798652b0d103d4a711839b52",
     "backend/tests/test_structlog_setup.py": "5389e6412dfd45180787ad0f21b12e7fb3756ccab5146d2d49a7c889b2e483f8",
-    "requirements.txt": "ec7878d7f105bdc9e6c140ca154d8bfe8c8e02c2a0b5c25c03b489462333ee41"
+    "requirements.txt": "50e9a334e1dd51b904c3b70a77d49a0690d2aad05f464363b07cfea87ab11170"
   }
 }

@@ -7,7 +7,7 @@
     ".gitleaks.toml": "8112ef3592b179257fb6205699f616a8e847cab57485e559ad837f4c32abdb60",
     ".secretscanignore": "f1dbce840767677814fff581cd7e6b9d9849bc1c34ed03ab7ac183261df3388e",
     "Makefile": "5240c22047d8f2928cdf60fd650bf131a0e2ad7214b1a7cebc8f651b9f3b9e31",
-    "README.md": "c080fec1891cf132e7154a6de3cf3219c580e7f3cf51d541b109bf21c4da18bc",
+    "README.md": "76494aed7b0e64a7b05db028a3412e383b5d1c8604ac8efc19ffa83ddcb845ec",
     "backend/__init__.py": "2aa614bd160d2d61dabc0cfab87f9bc5d81db633b29bfafe7fdead5ec81998a3",
     "backend/agents/__init__.py": "a4e72ad0fb8bb454a56948b098c7c9946ded12b425d87caed448907470a93b8b",
     "backend/agents/audience_analyzer_agent.py": "fa0812f27e6811fd5d60ead6a0aa505d6b198e26f0e629afe90a7b610f05797a",
@@ -42,6 +42,6 @@
     "backend/services/http_tool.py": "8d7f182eb4fb88f2811066a3625743b43cf6ae2b4705691dd01ee9f147c82c31",
     "backend/services/mcp_client.py": "dddf6fd759bf6a5118e69bcddd3761cea972dd4fe25300199332ade0037deb31",
     "backend/services/tool_registry.py": "c2df203e78790110322faf1a7b3d88d597c3cad3d54166cf147aaa76234a2513",
-    "requirements.txt": "2d1aed3c60a5267c66d79732fbbedaa5d449768b6a85da480a9d189ce26813a4"
+    "requirements.txt": "f3d3537657474054fa4086e085d53e37be28403306329b103cb86f09c0096324"
   }
 }
