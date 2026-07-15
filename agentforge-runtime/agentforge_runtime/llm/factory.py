@@ -154,6 +154,8 @@ class _OpenAIFactory:
         supports_streaming=True,
         supports_vision=True,
         supports_json_mode=True,
+        supports_reasoning=True,  # o-series / reasoning models via reasoning= or use_responses_api
+        supports_prompt_caching=False,  # OpenAI caches implicitly; no caller-controlled markers
     )
     env_vars = [EnvVar("OPENAI_API_KEY", required=True, secret=True)]
 
@@ -171,6 +173,8 @@ class _AnthropicFactory:
         supports_streaming=True,
         supports_vision=True,
         supports_json_mode=False,  # Anthropic uses XML-style tool use, not JSON mode
+        supports_reasoning=True,  # extended thinking via thinking={"type": "enabled", ...}
+        supports_prompt_caching=True,  # caller-controlled cache_control content blocks
     )
     env_vars = [EnvVar("ANTHROPIC_API_KEY", required=True, secret=True)]
 
@@ -188,6 +192,8 @@ class _GoogleFactory:
         supports_streaming=True,
         supports_vision=True,
         supports_json_mode=True,
+        supports_reasoning=True,  # Gemini thinking models expose a thinking budget
+        supports_prompt_caching=False,  # implicit / context-cache API, not caller cache_control markers
     )
     env_vars = [EnvVar("GOOGLE_API_KEY", required=True, secret=True)]
 
@@ -207,6 +213,8 @@ class _OllamaFactory:
         supports_streaming=True,
         supports_vision=False,
         supports_json_mode=False,
+        supports_reasoning=False,
+        supports_prompt_caching=False,
     )
     env_vars = [EnvVar("OLLAMA_BASE_URL", required=False, secret=False)]
 
