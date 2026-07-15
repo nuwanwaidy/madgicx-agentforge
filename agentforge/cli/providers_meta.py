@@ -31,6 +31,10 @@ class Capabilities:
     supports_streaming: bool = False
     supports_vision: bool = False
     supports_json_mode: bool = False
+    # Provider can emit reasoning / extended-thinking tokens (see runtime factory.py).
+    supports_reasoning: bool = False
+    # Provider supports caller-controlled prompt-cache markers (see runtime factory.py).
+    supports_prompt_caching: bool = False
 
 
 @dataclass(frozen=True)
@@ -52,6 +56,8 @@ PROVIDERS: dict[str, ProviderMeta] = {
             supports_streaming=True,
             supports_vision=True,
             supports_json_mode=True,
+            supports_reasoning=True,
+            supports_prompt_caching=False,
         ),
         env_vars=(EnvVar("OPENAI_API_KEY", required=True, secret=True),),
         pip_packages=("langchain-openai>=0.1.0", "openai>=1.12.0"),
@@ -64,6 +70,8 @@ PROVIDERS: dict[str, ProviderMeta] = {
             supports_streaming=True,
             supports_vision=True,
             supports_json_mode=False,
+            supports_reasoning=True,
+            supports_prompt_caching=True,
         ),
         env_vars=(EnvVar("ANTHROPIC_API_KEY", required=True, secret=True),),
         pip_packages=("langchain-anthropic>=0.1.0,<0.4.0",),
@@ -76,6 +84,8 @@ PROVIDERS: dict[str, ProviderMeta] = {
             supports_streaming=True,
             supports_vision=True,
             supports_json_mode=True,
+            supports_reasoning=True,
+            supports_prompt_caching=False,
         ),
         env_vars=(EnvVar("GOOGLE_API_KEY", required=True, secret=True),),
         pip_packages=("langchain-google-genai>=1.0.0",),
@@ -88,6 +98,8 @@ PROVIDERS: dict[str, ProviderMeta] = {
             supports_streaming=True,
             supports_vision=False,
             supports_json_mode=False,
+            supports_reasoning=False,
+            supports_prompt_caching=False,
         ),
         env_vars=(EnvVar("OLLAMA_BASE_URL", required=False, secret=False),),
         pip_packages=("langchain-ollama>=0.1.0",),
