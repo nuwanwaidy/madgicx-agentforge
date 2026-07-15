@@ -31,6 +31,10 @@ class Capabilities:
     supports_streaming: bool = False
     supports_vision: bool = False
     supports_json_mode: bool = False
+    # Provider can emit reasoning / extended-thinking tokens (see runtime factory.py).
+    supports_reasoning: bool = False
+    # Provider supports caller-controlled prompt-cache markers (see runtime factory.py).
+    supports_prompt_caching: bool = False
 
 
 @dataclass(frozen=True)

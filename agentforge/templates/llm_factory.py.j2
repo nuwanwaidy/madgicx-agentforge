@@ -51,6 +51,15 @@ class Capabilities:
     supports_streaming: bool = False
     supports_vision: bool = False
     supports_json_mode: bool = False
+    # Provider can emit reasoning / extended-thinking tokens. Request it by passing
+    # the provider's native kwarg to get_chat_model — Anthropic
+    # thinking={"type": "enabled", "budget_tokens": N}; OpenAI reasoning={"effort": ...}
+    # or use_responses_api=True. Counts surface via NormalizedUsage.reasoning_output_tokens.
+    supports_reasoning: bool = False
+    # Provider supports CALLER-CONTROLLED prompt-cache markers (Anthropic cache_control
+    # content blocks). OpenAI caches implicitly with no caller control, so its flag stays
+    # False even though it caches. Counts surface via NormalizedUsage.cache_*_input_tokens.
+    supports_prompt_caching: bool = False
 
 
 @runtime_checkable
