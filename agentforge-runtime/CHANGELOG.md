@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/Madgicx/madgicx-agentforge/compare/runtime-v0.1.3...runtime-v0.2.0) (2026-07-15)
+
+
+### Features
+
+* **llm:** add NormalizedUsage + extract_usage for provider-neutral token accounting ([1a3e7af](https://github.com/Madgicx/madgicx-agentforge/commit/1a3e7afc2f5164f314a6436d5c8f3e440d82ab56))
+* **llm:** add supports_reasoning + supports_prompt_caching capability flags ([051a0fd](https://github.com/Madgicx/madgicx-agentforge/commit/051a0fddbb4275b1b6d2c379d89e6a32a2a11689))
+* **llm:** contract test coupling capability flags to the usage path ([0d68aff](https://github.com/Madgicx/madgicx-agentforge/commit/0d68affd59625a2910db5c1bce291924196be237))
+* **llm:** declare per-provider reasoning + prompt-caching support ([5ce9c24](https://github.com/Madgicx/madgicx-agentforge/commit/5ce9c24779eaa596fde85f11658145bc05d96767))
+* **llm:** reasoning + prompt caching + normalized usage capabilities (ADR-0014 Phase A) ([98f520f](https://github.com/Madgicx/madgicx-agentforge/commit/98f520f1cf71c96cfe0077c981c25fa0f115f572))
+
 ## [0.1.3](https://github.com/Madgicx/madgicx-agentforge/compare/runtime-v0.1.2...runtime-v0.1.3) (2026-05-28)
 
 
