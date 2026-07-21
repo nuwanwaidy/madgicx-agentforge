@@ -181,6 +181,13 @@ class _AnthropicFactory:
     def create(self, model: str, **kwargs: Any) -> "BaseChatModel":
         from langchain_anthropic import ChatAnthropic
 
+        from ._anthropic_usage import install as _install_reasoning_usage_shim
+
+        # langchain-anthropic discards Anthropic's reasoning-token count on every
+        # released version; without this, supports_reasoning=True above is a promise
+        # NormalizedUsage cannot keep. See _anthropic_usage.py.
+        _install_reasoning_usage_shim()
+
         return ChatAnthropic(model=model, **kwargs)
 
 
