@@ -6,6 +6,10 @@ counts an agentic consumer cares about live in the nested ``input_token_details`
 and ``output_token_details``, whose presence varies by provider (Anthropic
 reports cache tokens, OpenAI reports reasoning tokens, Ollama reports neither).
 
+Anthropic reports reasoning tokens too, but ``langchain-anthropic`` discards them
+on every released version; ``llm/_anthropic_usage.py`` restores them when an
+Anthropic model is built, so ``reasoning_output_tokens`` is meaningful there.
+
 ``NormalizedUsage`` flattens that subset into one stable shape, and
 ``extract_usage`` reads it defensively — absent or partial metadata yields a
 zero-filled record, never an error, so callers never have to guard the shape.

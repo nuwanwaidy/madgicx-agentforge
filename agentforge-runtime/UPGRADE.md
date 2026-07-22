@@ -28,6 +28,38 @@ test suite. A failure opens an issue against this repo. The canary does NOT gate
 PR merges or releases — it surfaces upstream breakage early so the upgrade can be
 planned, not forced.
 
+## Known upstream defects we compensate for
+
+The factory is a shallow wrapper by design and surfaces LangChain breakage rather
+than absorbing it. Each exception to that rule is listed here with the condition
+that retires it, so a patch against upstream internals cannot become permanent by
+default.
+
+### `langchain-anthropic` discards Anthropic's reasoning-token count
+
+- **Defect.** `_create_usage_metadata` never builds `output_token_details`, so
+  `Usage.output_tokens_details.thinking_tokens` is dropped on both the streaming
+  and non-streaming paths. `Capabilities(supports_reasoning=True)` for Anthropic
+  would otherwise be a promise `NormalizedUsage` cannot keep.
+- **Affected.** Every released version — verified on 0.3.22 (last 0.3.x, our
+  ceiling under `langchain-core<0.4.0`) and 1.4.8. No pin bump fixes it.
+- **Silent by construction.** `OutputTokenDetails` is `total=False`, so the
+  omission is schema-legal and reads back as `0`. Heavy reasoning is
+  indistinguishable from none.
+- **Compensation.** `agentforge_runtime/llm/_anthropic_usage.py` wraps the
+  upstream function when an Anthropic model is built, delegating all existing
+  arithmetic and only appending `output_token_details.reasoning`.
+- **Retire it when.** `tests/test_anthropic_usage_shim.py::test_upstream_still_drops_the_reasoning_count`
+  fails — that means upstream populates the key, and the shim, its call site in
+  `factory.py`, and the test module should all be deleted. A sibling guard fails
+  if the private symbol is renamed instead.
+- **Reported upstream.** `docs/upstream/langchain-anthropic-reasoning-tokens.md`
+  (filing-ready, includes a verified patch).
+
+> The shim's guards need the provider installed, so `runtime-ci.yml` installs
+> `langchain-anthropic` as a test-only dep. Without it they skip and stop
+> signalling.
+
 ## Releases
 
 `agentforge-runtime` is released to the Madgicx Nexus index via

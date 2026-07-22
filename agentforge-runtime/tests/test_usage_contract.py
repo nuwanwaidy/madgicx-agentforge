@@ -13,7 +13,14 @@ from agentforge_runtime.llm.usage import extract_usage
 
 # The usage_metadata shape ChatAnthropic emits when thinking= is enabled and a
 # cache_control block is present: reasoning output tokens + cache creation/read
-# input tokens (langchain_core.messages.ai.UsageMetadata, verified against 0.3.x).
+# input tokens (langchain_core.messages.ai.UsageMetadata).
+#
+# CAUTION — this literal is hand-written, so it proves what extract_usage does with a
+# shape, NOT that the integration emits it. It previously claimed to be "verified
+# against 0.3.x" and was not: no released langchain-anthropic populates
+# output_token_details at all, so the `reasoning` key below only reaches production
+# via the shim in llm/_anthropic_usage.py. test_anthropic_usage_shim.py builds this
+# shape through the real integration and is the test that actually pins it.
 _ANTHROPIC_USAGE = {
     "input_tokens": 1200,
     "output_tokens": 300,
