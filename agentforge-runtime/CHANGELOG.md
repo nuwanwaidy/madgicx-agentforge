@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/Madgicx/madgicx-agentforge/compare/runtime-v0.2.0...runtime-v0.2.1) (2026-07-22)
+
+
+### Bug Fixes
+
+* **usage:** restore Anthropic's reasoning-token count that langchain drops ([d2a5aa8](https://github.com/Madgicx/madgicx-agentforge/commit/d2a5aa8258bdd99b587b1e22a46a20bf08a81a91))
+* **usage:** restore Anthropic's reasoning-token count that langchain drops ([e5f7591](https://github.com/Madgicx/madgicx-agentforge/commit/e5f75915a9740193a21f50aaea126b80fbe837e8))
+
 ## [0.2.0](https://github.com/Madgicx/madgicx-agentforge/compare/runtime-v0.1.3...runtime-v0.2.0) (2026-07-15)
 
 
