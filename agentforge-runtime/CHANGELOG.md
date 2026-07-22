@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/Madgicx/madgicx-agentforge/compare/runtime-v0.2.1...runtime-v0.3.0) (2026-07-22)
+
+
+### Features
+
+* **security:** add the stateless write-approval policy + record vocabulary ([e147391](https://github.com/Madgicx/madgicx-agentforge/commit/e1473910c4ee53dc3bdaed65dcf9ef3d458b60e1))
+* **security:** add the stateless write-approval policy + record vocabulary ([aad7fa2](https://github.com/Madgicx/madgicx-agentforge/commit/aad7fa2c035ed709a39d61163ad718acf5151ea2))
+
 ## [0.2.1](https://github.com/Madgicx/madgicx-agentforge/compare/runtime-v0.2.0...runtime-v0.2.1) (2026-07-22)
 
 
