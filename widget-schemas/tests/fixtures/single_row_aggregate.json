@@ -1,0 +1,14 @@
+{
+  "title": "Account Totals (Last 7 Days)",
+  "dataset": [
+    {"spend": 10141.5, "roas": 3.4, "ctr": 0.0182}
+  ],
+  "columns": [
+    {"key": "spend", "label": "Spend", "type": "number"},
+    {"key": "roas", "label": "ROAS", "type": "number"},
+    {"key": "ctr", "label": "CTR", "type": "number"}
+  ],
+  "applicable_views": ["table"],
+  "recommended_view": "table",
+  "mapping": {"category_key": null, "series_keys": []}
+}

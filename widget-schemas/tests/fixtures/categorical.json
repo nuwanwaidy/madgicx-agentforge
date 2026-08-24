@@ -1,0 +1,17 @@
+{
+  "title": "Spend by Campaign",
+  "dataset": [
+    {"campaign": "Prospecting - Broad", "spend": 4210.55, "roas": 2.4},
+    {"campaign": "Retargeting - 30d", "spend": 1880.2, "roas": 5.1},
+    {"campaign": "Lookalike 1%", "spend": 3105.0, "roas": 3.2},
+    {"campaign": "Brand Search", "spend": 940.75, "roas": 7.8}
+  ],
+  "columns": [
+    {"key": "campaign", "label": "Campaign", "type": "string"},
+    {"key": "spend", "label": "Spend", "type": "number"},
+    {"key": "roas", "label": "ROAS", "type": "number"}
+  ],
+  "applicable_views": ["table", "bar"],
+  "recommended_view": "table",
+  "mapping": {"category_key": "campaign", "series_keys": ["spend", "roas"]}
+}

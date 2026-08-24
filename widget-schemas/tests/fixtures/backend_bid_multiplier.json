@@ -1,0 +1,59 @@
+{
+  "title": "Bid multiplier by awareness stage",
+  "dataset": [
+    {
+      "segment": "Unaware / Broad",
+      "multiplier": 1.0,
+      "posterior_roas": 1.82
+    },
+    {
+      "segment": "Problem Aware",
+      "multiplier": 1.15,
+      "posterior_roas": 2.41
+    },
+    {
+      "segment": "Solution Aware",
+      "multiplier": 1.32,
+      "posterior_roas": 3.04
+    },
+    {
+      "segment": "Product Aware",
+      "multiplier": 1.48,
+      "posterior_roas": 3.77
+    },
+    {
+      "segment": "Most Aware / Retargeting",
+      "multiplier": 1.71,
+      "posterior_roas": 5.12
+    }
+  ],
+  "columns": [
+    {
+      "key": "segment",
+      "label": "Segment",
+      "type": "string"
+    },
+    {
+      "key": "multiplier",
+      "label": "Multiplier",
+      "type": "number"
+    },
+    {
+      "key": "posterior_roas",
+      "label": "Posterior ROAS",
+      "type": "number"
+    }
+  ],
+  "applicable_views": [
+    "table",
+    "bar"
+  ],
+  "recommended_view": "table",
+  "mapping": {
+    "category_key": "segment",
+    "series_keys": [
+      "multiplier",
+      "posterior_roas"
+    ]
+  }
+}

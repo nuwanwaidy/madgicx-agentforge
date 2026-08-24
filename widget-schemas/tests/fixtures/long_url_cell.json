@@ -1,0 +1,16 @@
+{
+  "title": "Page Posts",
+  "dataset": [
+    {"message": "Summer launch is live", "permalink_url": "https://www.facebook.com/1012101895965881/posts/pfbid02XkQmR8vN3wZq7YtLp1JhG6sDcF9bXeA4mKuT5rWnV8yCzQ3dEhJ2fLgN7pS", "created_time": "2026-06-20"},
+    {"message": "Behind the scenes", "permalink_url": "https://www.facebook.com/1012101895965881/posts/pfbid09ZzTrQ4mW1xHn6VkPd3JbC8sLfR2yXtE5aGuM7wNqV0iDzB4cKhF1gJ6pT9r", "created_time": "2026-06-22"},
+    {"message": "No link on this one", "permalink_url": null, "created_time": "2026-06-24"}
+  ],
+  "columns": [
+    {"key": "message", "label": "Message", "type": "string"},
+    {"key": "permalink_url", "label": "Permalink", "type": "string"},
+    {"key": "created_time", "label": "Created", "type": "date"}
+  ],
+  "applicable_views": ["table"],
+  "recommended_view": "table",
+  "mapping": {"category_key": null, "series_keys": []}
+}

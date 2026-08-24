@@ -6,6 +6,11 @@
       "release-type": "python",
       "component": "runtime",
       "package-name": "agentforge-runtime"
+    },
+    "widget-renderer": {
+      "release-type": "node",
+      "component": "widget-renderer",
+      "package-name": "@madgicx/widget-renderer"
     }
   }
 }

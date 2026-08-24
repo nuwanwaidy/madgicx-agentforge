@@ -6,6 +6,15 @@ name: Release Please
 # the upstream PyPI OIDC path is intentionally dropped here.
 #
 # The CLI (agentforge) is git-installed per project policy and is not published.
+#
+# TWO packages are released from this manifest: agentforge-runtime (pip -> Nexus)
+# and @madgicx/widget-renderer (npm -> Nexus). Each publish step is gated on its
+# OWN `<path>--release_created` output, never the aggregate `releases_created`:
+# the aggregate is true when EITHER package releases, so using it would make a
+# widget-only release re-publish an unchanged agentforge-runtime version.
+#
+# release-please must run exactly once per push, so both publishes live here
+# rather than in a second workflow that would race this one.
 
 on:
   push:
@@ -34,25 +43,65 @@ jobs:
           manifest-file: .release-please-manifest.json
 
       - name: Check out source
-        if: steps.release.outputs.releases_created == 'true'
+        if: steps.release.outputs['agentforge-runtime--release_created'] == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Set up uv
-        if: steps.release.outputs.releases_created == 'true'
+        if: steps.release.outputs['agentforge-runtime--release_created'] == 'true'
         uses: astral-sh/setup-uv@v5
 
       - name: Build package
-        if: steps.release.outputs.releases_created == 'true'
+        if: steps.release.outputs['agentforge-runtime--release_created'] == 'true'
         working-directory: agentforge-runtime
         run: uv build
 
       - name: Publish to Nexus
-        if: steps.release.outputs.releases_created == 'true'
+        if: steps.release.outputs['agentforge-runtime--release_created'] == 'true'
         working-directory: agentforge-runtime
         run: >
           uv publish
           --publish-url ${{ secrets.NEXUS_REPOSITORY_URL }}
           --username ${{ secrets.NEXUS_USERNAME }}
           --password ${{ secrets.NEXUS_PASSWORD }}
+
+      # ---------------------------------------------------------------- #
+      # @madgicx/widget-renderer -> Nexus npm
+      #
+      # Nexus auth mirrors the working pattern in madgicx-chat-frontend's
+      # publish-chat.yaml: basic auth encoded into a per-host _auth token, with
+      # the scoped registry passed as a CLI flag. npm always prefers a
+      # configured @scope:registry over a plain `registry` value, and project
+      # .npmrc outranks ~/.npmrc -- CLI flags are the only thing that outranks
+      # the project file, which is why both are passed explicitly.
+      # ---------------------------------------------------------------- #
+
+      - name: Set up Node
+        if: steps.release.outputs['widget-renderer--release_created'] == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Build widget-renderer
+        if: steps.release.outputs['widget-renderer--release_created'] == 'true'
+        working-directory: widget-renderer
+        run: |
+          npm ci
+          npm run build
+
+      - name: Publish widget-renderer to Nexus
+        if: steps.release.outputs['widget-renderer--release_created'] == 'true'
+        working-directory: widget-renderer
+        env:
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
+          NEXUS_NPM_REPOSITORY_URL: ${{ secrets.NEXUS_NPM_REPOSITORY_URL }}
+        run: |
+          AUTH_TOKEN=$(echo -n "${NEXUS_USERNAME}:${NEXUS_PASSWORD}" | base64)
+          REGISTRY_HOST=$(echo "$NEXUS_NPM_REPOSITORY_URL" | sed -e 's|https://||' -e 's|http://||')
+          npm publish \
+            --@madgicx:registry="$NEXUS_NPM_REPOSITORY_URL" \
+            --registry="$NEXUS_NPM_REPOSITORY_URL" \
+            --//${REGISTRY_HOST}:_auth="$AUTH_TOKEN" \
+            --access public

@@ -96,3 +96,8 @@ fmt    = "ruff format agentforge/"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# Generated bindings are build output derived from widget-schemas/*.schema.json,
+# not authored code. Linting them is worse than pointless: the only way to
+# satisfy a lint finding there is to hand-edit a generated file, which CI then
+# fails as drift. Fix the schema or the generator, never the output.
+extend-exclude = ["**/widgets/generated/**"]
