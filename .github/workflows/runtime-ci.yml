@@ -35,7 +35,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e .
-          pip install pytest pyright ruff
+          # ruff is PINNED deliberately. 0.16 widened the default rule set, and an
+          # unpinned install turned 65 pre-existing findings in agentforge_runtime
+          # into a red build on a commit that touched none of them -- verified
+          # against a clean origin/main. Pinning keeps the gate meaningful; the
+          # backlog is real work, but it is not this workflow's job to discover it
+          # on whichever day a new ruff ships.
+          pip install pytest pyright 'ruff<0.16'
           # Test-only: the runtime declares no provider integrations, but the
           # Anthropic reasoning-token shim guards must run against the real
           # langchain-anthropic or they skip and stop signalling an upstream fix.

@@ -25,7 +25,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6008 --no-open",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "demo": "vite examples/standalone --port 5180"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0",

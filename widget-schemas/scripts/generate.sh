@@ -75,7 +75,11 @@ for schema in "${schemas[@]}"; do
     --use-schema-description \
     --use-field-description
 
-  npx --no-install json2ts \
+  # Resolved by path, not via `npx`: npx looks for node_modules relative to the
+  # CURRENT directory, so running this from the repo root (as CI does) failed
+  # with "could not determine executable to run" while running it from
+  # widget-schemas/ worked. The script must not care where it is invoked from.
+  "$HERE/node_modules/.bin/json2ts" \
     --input "$schema" \
     --output "$TS_OUT/${stem}.ts" \
     --unreachableDefinitions \
