@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agentforge-runtime"
-version = "0.3.0"
+version = "0.4.0"
 description = "Runtime library for projects scaffolded by AgentForge. Provides base classes, the LLM provider factory, and shared utilities."
 readme = "README.md"
 requires-python = ">=3.11"
