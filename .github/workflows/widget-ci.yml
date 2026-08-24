@@ -49,7 +49,7 @@ jobs:
             || { echo "::error::Generated bindings are stale or hand-edited. Run 'npm run codegen' in widget-schemas/ and commit the result."; exit 1; }
 
       - name: Lint (generated bindings excluded by config)
-        run: uv run --no-project --with ruff ruff check widget-schemas agentforge-runtime/agentforge_runtime/widgets
+        run: uv run --no-project --with 'ruff<0.16' ruff check widget-schemas agentforge-runtime/agentforge_runtime/widgets
 
       - name: Schema tests
         run: >

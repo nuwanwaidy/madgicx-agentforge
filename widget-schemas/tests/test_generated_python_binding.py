@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures"
 GENERATED = (
@@ -59,7 +60,10 @@ def test_fixture_round_trips_through_generated_model(path: Path, model) -> None:
 def test_generated_model_forbids_unknown_fields(model) -> None:
     """`additionalProperties: false` must survive codegen as `extra='forbid'`."""
     payload = json.loads((FIXTURE_DIR / "timeseries.json").read_text()) | {"unexpected": 1}
-    with pytest.raises(Exception):
+    # ValidationError specifically, not a blind Exception: a bare `Exception`
+    # would also pass if the model blew up for an unrelated reason, which is the
+    # opposite of what this asserts.
+    with pytest.raises(ValidationError, match="unexpected"):
         model(**payload)
 
 
@@ -68,5 +72,5 @@ def test_generated_model_rejects_unknown_view(model) -> None:
     payload = json.loads((FIXTURE_DIR / "timeseries.json").read_text()) | {
         "recommended_view": "scatter"
     }
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError, match="recommended_view"):
         model(**payload)

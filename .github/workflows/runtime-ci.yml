@@ -42,6 +42,10 @@ jobs:
           # backlog is real work, but it is not this workflow's job to discover it
           # on whichever day a new ruff ships.
           pip install pytest pyright 'ruff<0.16'
+          # The widget emitter's conformance test validates its output against the
+          # canonical JSON Schema -- the check that makes "generated from the schema"
+          # mean something, so it must actually run here.
+          pip install jsonschema
           # Test-only: the runtime declares no provider integrations, but the
           # Anthropic reasoning-token shim guards must run against the real
           # langchain-anthropic or they skip and stop signalling an upstream fix.
