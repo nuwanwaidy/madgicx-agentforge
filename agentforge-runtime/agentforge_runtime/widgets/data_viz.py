@@ -26,6 +26,7 @@ from agentforge_runtime.widgets.generated.data_viz_v1 import (
     AxisMapping,
     Column,
     DataVizV1,
+    Row,
 )
 
 # The closed vocabularies, spelled out because codegen inlines them into the
@@ -35,7 +36,16 @@ from agentforge_runtime.widgets.generated.data_viz_v1 import (
 ColumnType = Literal["string", "number", "date"]
 ViewType = Literal["table", "line", "bar", "pie"]
 
-__all__ = ["build_data_viz", "infer_column_type", "AxisMapping", "Column", "DataVizV1", "ViewType"]
+__all__ = [
+    "AxisMapping",
+    "Column",
+    "ColumnType",
+    "DataVizV1",
+    "Row",
+    "ViewType",
+    "build_data_viz",
+    "infer_column_type",
+]
 
 # A chart needs at least two points to compare. One row is a stat line.
 _MIN_ROWS_FOR_CHART = 2
@@ -144,7 +154,9 @@ def build_data_viz(
 
     return DataVizV1(
         title=title,
-        dataset=[dict(row) for row in rows],
+        # Row is extra='allow', so the arbitrary keys survive; constructing it
+        # explicitly rather than passing bare dicts keeps the annotation honest.
+        dataset=[Row(**dict(row)) for row in rows],
         columns=resolved,
         applicable_views=views,
         # The table is always the default: a chart is an interpretation, and the

@@ -13,7 +13,9 @@ a renderer draws what it produces and computes nothing.
 from agentforge_runtime.widgets.data_viz import (
     AxisMapping,
     Column,
+    ColumnType,
     DataVizV1,
+    Row,
     ViewType,
     build_data_viz,
     infer_column_type,
@@ -22,7 +24,9 @@ from agentforge_runtime.widgets.data_viz import (
 __all__ = [
     "AxisMapping",
     "Column",
+    "ColumnType",
     "DataVizV1",
+    "Row",
     "ViewType",
     "build_data_viz",
     "infer_column_type",
