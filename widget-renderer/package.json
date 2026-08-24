@@ -1,6 +1,6 @@
 {
   "name": "@madgicx/widget-renderer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Framework-agnostic React renderers for AgentForge widget payloads. Renders a WidgetSpec; no UIKit, no chat, no network.",
   "type": "module",
   "main": "./dist/index.cjs",

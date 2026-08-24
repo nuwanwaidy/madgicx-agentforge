@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/Madgicx/madgicx-agentforge/compare/runtime-v0.3.0...runtime-v0.4.0) (2026-08-24)
+
+
+### Features
+
+* **widgets:** schema-first widget framework — Python emitter + React renderer ([71f157e](https://github.com/Madgicx/madgicx-agentforge/commit/71f157ea05638f890d673a70f18bcd185039642d))
+* **widgets:** schema-first widget framework with a Python emitter and React renderer ([5f2dbb0](https://github.com/Madgicx/madgicx-agentforge/commit/5f2dbb04c674b190aa9e8c207f38424fad6bb498))
+
+
+### Bug Fixes
+
+* **widgets:** construct Row explicitly so the dataset annotation is honest ([f0d3e55](https://github.com/Madgicx/madgicx-agentforge/commit/f0d3e55f044cefeaced32aff4d0610da7675cd06))
+
 ## [0.3.0](https://github.com/Madgicx/madgicx-agentforge/compare/runtime-v0.2.1...runtime-v0.3.0) (2026-07-22)
 
 
