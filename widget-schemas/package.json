@@ -1,0 +1,14 @@
+{
+  "name": "@madgicx/widget-schemas",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Canonical JSON Schemas for AgentForge widget payloads, plus the codegen that derives the Python and TypeScript bindings. Not published \u2014 the generated bindings ship inside agentforge-runtime and @madgicx/widget-renderer.",
+  "type": "module",
+  "scripts": {
+    "codegen": "bash scripts/generate.sh",
+    "codegen:check": "bash scripts/generate.sh && git diff --exit-code -- ../agentforge-runtime/agentforge_runtime/widgets/generated ../widget-renderer/src/generated"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^15.0.4"
+  }
+}

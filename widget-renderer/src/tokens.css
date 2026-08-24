@@ -1,0 +1,58 @@
+/*
+ * Design tokens, with fallback values.
+ *
+ * WHY EVERY TOKEN HAS A VALUE HERE. The chat renderers this package descends
+ * from used `var(--color-black-05)` and friends, which are defined in
+ * @madgicx/frontend-uikit's SCSS *theme* -- not in its shipped dist/index.css.
+ * A host that loads the CSS but not the theme therefore renders the widget with
+ * every colour resolving to nothing: transparent borders, invisible controls,
+ * and NO error anywhere. This package has no UIKit dependency at all, so it
+ * must define its own defaults or reproduce that failure in every host.
+ *
+ * A host overrides any of these by defining the same custom property on a
+ * higher-scope selector (`:root`, or a wrapper element). Normal cascade rules
+ * apply -- there is nothing to configure.
+ *
+ * Theme-aware: the dark values apply only when the host has not set an explicit
+ * light theme, so a host that pins light mode keeps it.
+ */
+
+:root {
+  --mwr-surface: #ffffff;
+  --mwr-surface-muted: #f7f7f8;
+  --mwr-border: #d1d5db;
+  --mwr-border-subtle: #f0f0f0;
+  --mwr-text: #111827;
+  --mwr-text-muted: #6b7280;
+  --mwr-accent: #2563eb;
+
+  /* Categorical palette, reused for chart series and pie slices. */
+  --mwr-series-1: #2563eb;
+  --mwr-series-2: #16a34a;
+  --mwr-series-3: #f59e0b;
+  --mwr-series-4: #dc2626;
+  --mwr-series-5: #7c3aed;
+  --mwr-series-6: #0891b2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mwr-surface: #111317;
+    --mwr-surface-muted: #1a1d23;
+    --mwr-border: #374151;
+    --mwr-border-subtle: #23262c;
+    --mwr-text: #e5e7eb;
+    --mwr-text-muted: #9ca3af;
+    --mwr-accent: #60a5fa;
+  }
+}
+
+:root[data-theme="dark"] {
+  --mwr-surface: #111317;
+  --mwr-surface-muted: #1a1d23;
+  --mwr-border: #374151;
+  --mwr-border-subtle: #23262c;
+  --mwr-text: #e5e7eb;
+  --mwr-text-muted: #9ca3af;
+  --mwr-accent: #60a5fa;
+}

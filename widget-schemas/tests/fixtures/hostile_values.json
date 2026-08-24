@@ -1,0 +1,18 @@
+{
+  "title": "Model-authored rows (adversarial)",
+  "dataset": [
+    {"label": "javascript scheme", "link": "javascript:alert(1)", "value": 10},
+    {"label": "data scheme", "link": "data:text/html,<script>alert(1)</script>", "value": 20},
+    {"label": "relative path", "link": "/posts/123", "value": 30},
+    {"label": "genuine link", "link": "https://example.com/a", "value": 40},
+    {"label": "missing", "link": null, "value": null}
+  ],
+  "columns": [
+    {"key": "label", "label": "Label", "type": "string"},
+    {"key": "link", "label": "Link", "type": "string"},
+    {"key": "value", "label": "Value", "type": "number"}
+  ],
+  "applicable_views": ["table", "bar", "pie"],
+  "recommended_view": "table",
+  "mapping": {"category_key": "label", "series_keys": ["value"]}
+}

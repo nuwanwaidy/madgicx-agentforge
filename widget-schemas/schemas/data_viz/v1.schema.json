@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://madgicx.com/schemas/widget/data_viz/v1",
+  "title": "DataVizV1",
+  "description": "A self-contained dataset viewer. Carries its rows inline alongside everything a renderer needs to draw them, so switching between table and chart views is client-side with no round trip. A renderer draws what this says and computes nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "dataset", "columns", "applicable_views", "recommended_view", "mapping"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Heading shown above the table or chart."
+    },
+    "dataset": {
+      "type": "array",
+      "description": "The rows. Each object's keys correspond to columns[].key. Embedded inline rather than referenced so a view switch needs no round trip; the emitter is responsible for keeping this within a sane size.",
+      "items": { "$ref": "#/$defs/Row" }
+    },
+    "columns": {
+      "type": "array",
+      "description": "Column metadata, in display order.",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/Column" }
+    },
+    "applicable_views": {
+      "type": "array",
+      "description": "Every view that can honestly represent this data, computed by the emitter. A renderer offers exactly these and MUST NOT recompute the set: the rules encode judgements that cannot be re-derived from shape alone, and an earlier revision which let each side decide for itself shipped charts putting dollars, a ratio and a count on one axis. A single entry means no view switcher is shown.",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ViewType" }
+    },
+    "recommended_view": {
+      "allOf": [{ "$ref": "#/$defs/ViewType" }],
+      "description": "The view to render first. Must be a member of applicable_views."
+    },
+    "mapping": { "$ref": "#/$defs/AxisMapping" }
+  },
+  "$defs": {
+    "ViewType": {
+      "title": "ViewType",
+      "description": "A renderable view of a dataset.",
+      "enum": ["table", "line", "bar", "pie"]
+    },
+    "ColumnType": {
+      "title": "ColumnType",
+      "description": "Data-type hint driving cell formatting and axis choice.",
+      "enum": ["string", "number", "date"]
+    },
+    "Row": {
+      "title": "Row",
+      "description": "One dataset row, keyed by column key. Values are whatever the source produced; the renderer formats them using the column's type.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "Column": {
+      "title": "Column",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "type"],
+      "properties": {
+        "key": { "type": "string", "description": "The key used for this column in each dataset row." },
+        "label": { "type": "string", "description": "Human-readable column header." },
+        "type": { "$ref": "#/$defs/ColumnType" }
+      }
+    },
+    "AxisMapping": {
+      "title": "AxisMapping",
+      "description": "Which columns carry the axes. Stated rather than inferred, so every renderer in any language draws the same chart from the same payload -- a renderer that re-derives axes from column types is reimplementing a rule it can silently disagree about.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category_key", "series_keys"],
+      "properties": {
+        "category_key": {
+          "type": ["string", "null"],
+          "description": "Column key for the x-axis (line/bar) or the slice names (pie). Null when only the table view applies and no chart axis is meaningful."
+        },
+        "series_keys": {
+          "type": "array",
+          "description": "Column keys plotted as series. Empty when only the table view applies.",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

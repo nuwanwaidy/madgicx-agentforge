@@ -11,6 +11,10 @@ AgentForge ships as **two packages** that work together:
 
 This split lets scaffolded projects pick up bug fixes and improvements (factory updates, log helpers, security patches) via `pip install -U agentforge-runtime` — no scaffold regeneration needed.
 
+A third, optional piece ships from this repo for projects that need to **show** what they compute:
+
+- **`@madgicx/widget-renderer`** — React renderers for widget payloads, published to Nexus npm. Paired with `agentforge_runtime.widgets`, which emits them. See [Widgets](#widgets).
+
 This tool was created entirely using agentic engineering tools and references the architecture patterns from [multi-agent-chat-with-data](https://github.com/IndikaMaligaspe/multi-agent-chat-with-data), a production-grade implementation of a multi-agent system with data access capabilities.
 
 ## Architecture
@@ -50,6 +54,55 @@ A scaffolded project pins `agentforge-runtime>={floor}.0,<{major+1}.0.0` in its 
 - Composable execution patterns (orchestrator, react, workflow, fanout, planner)
 - Optional GitHub repo creation, multi-tenancy, BigQuery/Postgres stores, MCP tools, JWT auth, structured logging
 - Released to the Madgicx Nexus index via release-please (conventional commits → version bump → `uv publish`)
+
+## Widgets
+
+Any AgentForge project can emit a visualization; any frontend can draw it. A backend with no
+frontend of its own gets a payload it can serve, paste into the gallery, or point a page at.
+
+```python
+from agentforge_runtime.widgets import Column, build_data_viz
+
+widget = build_data_viz(
+    title="Bid multiplier by awareness stage",
+    rows=segments,
+    columns=[
+        Column(key="segment", label="Segment", type="string"),
+        Column(key="multiplier", label="Multiplier", type="number"),
+    ],
+)
+return widget.model_dump(mode="json")
+```
+
+The caller supplies rows and what the columns mean. `build_data_viz` decides which views the
+data honestly supports, which one to show first, and which columns carry the axes — so no
+consumer has to learn those rules, and no two renderers can disagree about them.
+
+Declare a date column explicitly for a time series. Type inference only ever produces `string`
+or `number`, deliberately: a string that happens to parse as a date is not necessarily a time
+axis, and mislabelling one is how a line chart comes to imply a trend between unrelated things.
+
+**Seeing it.** From [`widget-renderer/`](widget-renderer):
+
+```bash
+npm install
+npm run storybook   # every fixture, every shape — http://localhost:6008
+npm run demo        # paste or fetch your own payload — http://localhost:5180
+```
+
+**The pieces**
+
+| Directory | What it is | Published |
+|---|---|---|
+| [`widget-schemas/`](widget-schemas) | Canonical JSON Schemas + codegen | no |
+| `agentforge_runtime.widgets` | `build_data_viz()` + generated Pydantic models | with `agentforge-runtime` |
+| [`widget-renderer/`](widget-renderer) | React renderers, no design-system dependency | `@madgicx/widget-renderer` |
+
+The schemas are canon and **both** language bindings are generated from them; CI regenerates
+and fails on any diff, so neither language can drift from the schema or from the other.
+Details in [`widget-schemas/README.md`](widget-schemas/README.md) and
+[`widget-renderer/README.md`](widget-renderer/README.md); the reasoning is recorded in
+[ADR-0001](docs/adr/0001-schema-first-widget-framework.md).
 
 ## Installation
 

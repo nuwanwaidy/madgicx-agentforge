@@ -1,0 +1,97 @@
+name: Widget schemas + renderer CI
+
+# Path-filtered so this is purely additive: runtime-ci.yml is filtered to
+# agentforge-runtime/** and never sees these paths, and vice versa. Adding
+# Node to a Python repo touches no existing job.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "widget-schemas/**"
+      - "widget-renderer/**"
+      - "agentforge-runtime/agentforge_runtime/widgets/**"
+      - ".github/workflows/widget-ci.yml"
+  pull_request:
+    paths:
+      - "widget-schemas/**"
+      - "widget-renderer/**"
+      - "agentforge-runtime/agentforge_runtime/widgets/**"
+      - ".github/workflows/widget-ci.yml"
+
+jobs:
+  schemas:
+    name: Schemas + codegen idempotency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      # generate.sh provisions its own pinned Python toolchain via `uv run --with`.
+      - name: Install codegen dependencies
+        working-directory: widget-schemas
+        run: npm ci
+
+      # The whole point of generating both bindings: neither language can drift
+      # from the schema, because a hand edit shows up as a diff here.
+      # Both generated trees are checked. Each lives inside the package that
+      # ships it -- the wheel packages only agentforge_runtime, and an npm
+      # package cannot import across a directory boundary.
+      - name: Regenerate bindings and fail on any diff
+        run: |
+          bash widget-schemas/scripts/generate.sh
+          git diff --exit-code -- agentforge-runtime/agentforge_runtime/widgets/generated widget-renderer/src/generated \
+            || { echo "::error::Generated bindings are stale or hand-edited. Run 'npm run codegen' in widget-schemas/ and commit the result."; exit 1; }
+
+      - name: Lint (generated bindings excluded by config)
+        run: uv run --no-project --with 'ruff<0.16' ruff check widget-schemas agentforge-runtime/agentforge_runtime/widgets
+
+      - name: Schema tests
+        run: >
+          uv run --no-project --with jsonschema --with pytest --with 'pydantic>=2'
+          --with-editable agentforge-runtime pytest widget-schemas/tests -q
+
+      - name: Emitter tests
+        run: >
+          uv run --no-project --with jsonschema --with pytest --with 'pydantic>=2'
+          --with-editable agentforge-runtime
+          pytest agentforge-runtime/tests/test_widgets_data_viz.py -q
+
+      # The gallery is how a change is actually looked at, so a story that fails
+      # to build is a broken deliverable even when the unit tests pass.
+      - name: Build the gallery
+        working-directory: widget-renderer
+        run: |
+          npm ci
+          npm run build-storybook
+
+  renderer:
+    name: Renderer package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Install
+        working-directory: widget-renderer
+        run: npm ci
+
+      - name: Typecheck
+        working-directory: widget-renderer
+        run: npm run typecheck
+
+      - name: Test
+        working-directory: widget-renderer
+        run: npm test
+
+      - name: Build
+        working-directory: widget-renderer
+        run: npm run build

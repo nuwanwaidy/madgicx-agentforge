@@ -1,0 +1,16 @@
+{
+  "title": "Spend Share by Placement",
+  "dataset": [
+    {"placement": "Feed", "spend": 5200.0},
+    {"placement": "Stories", "spend": 2100.0},
+    {"placement": "Reels", "spend": 3400.0},
+    {"placement": "Audience Network", "spend": 600.0}
+  ],
+  "columns": [
+    {"key": "placement", "label": "Placement", "type": "string"},
+    {"key": "spend", "label": "Spend", "type": "number"}
+  ],
+  "applicable_views": ["table", "bar", "pie"],
+  "recommended_view": "table",
+  "mapping": {"category_key": "placement", "series_keys": ["spend"]}
+}

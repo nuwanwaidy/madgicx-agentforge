@@ -1,0 +1,20 @@
+{
+  "title": "Campaign Performance (Last 7 Days)",
+  "dataset": [
+    {"date": "2026-06-22", "impressions": 12000, "clicks": 340},
+    {"date": "2026-06-23", "impressions": 14500, "clicks": 410},
+    {"date": "2026-06-24", "impressions": 13100, "clicks": 388},
+    {"date": "2026-06-25", "impressions": 17800, "clicks": 502},
+    {"date": "2026-06-26", "impressions": 16240, "clicks": 471},
+    {"date": "2026-06-27", "impressions": 19050, "clicks": 555},
+    {"date": "2026-06-28", "impressions": 21400, "clicks": 610}
+  ],
+  "columns": [
+    {"key": "date", "label": "Date", "type": "date"},
+    {"key": "impressions", "label": "Impressions", "type": "number"},
+    {"key": "clicks", "label": "Clicks", "type": "number"}
+  ],
+  "applicable_views": ["table", "line", "bar"],
+  "recommended_view": "table",
+  "mapping": {"category_key": "date", "series_keys": ["impressions", "clicks"]}
+}
