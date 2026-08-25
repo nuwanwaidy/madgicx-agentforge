@@ -11,7 +11,6 @@ import json
 from pathlib import Path
 
 import pytest
-from jsonschema import Draft202012Validator
 
 from agentforge_runtime.widgets import Column, build_data_viz
 
@@ -30,9 +29,17 @@ TIME_SERIES_ROWS = [
 
 
 def test_output_validates_against_the_canonical_schema() -> None:
-    """The point of generating the model: conformance by construction."""
+    """The point of generating the model: conformance by construction.
+
+    jsonschema is imported HERE, not at module scope. It is not a dependency of
+    agentforge-runtime, so an environment that does not install it -- the
+    langchain canary, for one -- would otherwise fail collection and take all
+    the other tests in this file down with it, silently disabling the very
+    safety net that run exists to provide.
+    """
+    jsonschema = pytest.importorskip("jsonschema")
     payload = build_data_viz(title="Clicks", rows=TIME_SERIES_ROWS, columns=TIME_SERIES_COLUMNS)
-    validator = Draft202012Validator(json.loads(SCHEMA.read_text()))
+    validator = jsonschema.Draft202012Validator(json.loads(SCHEMA.read_text()))
     assert not list(validator.iter_errors(payload.model_dump(mode="json")))
 
 
