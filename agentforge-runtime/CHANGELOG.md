@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1](https://github.com/Madgicx/madgicx-agentforge/compare/runtime-v0.4.0...runtime-v0.4.1) (2026-08-25)
+
+
+### Bug Fixes
+
+* **tests:** stop a test-only dep from blinding the langchain canary ([8941ca3](https://github.com/Madgicx/madgicx-agentforge/commit/8941ca3e9636458a8b83678b40d34e9707ec8831))
+* **tests:** stop a test-only dep from blinding the langchain canary ([33363bd](https://github.com/Madgicx/madgicx-agentforge/commit/33363bd03866fbae963c0c9e5c29ee4a2ea91393))
+
 ## [0.4.0](https://github.com/Madgicx/madgicx-agentforge/compare/runtime-v0.3.0...runtime-v0.4.0) (2026-08-24)
 
 
