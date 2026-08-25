@@ -30,7 +30,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]" || pip install -e .
           pip install --upgrade "langchain-core" "pydantic" "structlog"
-          pip install pytest
+          # jsonschema is a test-only dep of the widget conformance test. Without
+          # it that test skips rather than failing collection (see the test), but
+          # installing it here means the canary actually exercises it.
+          pip install pytest jsonschema
 
       - name: Run runtime tests
         working-directory: agentforge-runtime
